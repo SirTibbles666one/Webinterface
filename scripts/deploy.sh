@@ -30,6 +30,15 @@ if [ "${undef:-0}" -gt 0 ]; then
   exit 1
 fi
 
+# The suite, before the build. 380 assertions existed and none of them were in this path, so a deploy could ship a change
+# that broke a tested behaviour and the gate would not have noticed. Skippable, loudly, for an emergency.
+if [ "${1:-}" != "--skip-tests" ]; then
+  echo "== tests"
+  npx vitest run || { echo "FAIL  the suite is red — deploy refused" >&2; exit 1; }
+else
+  echo "== tests SKIPPED (--skip-tests): this deploy is unverified"
+fi
+
 echo "== build"
 npm run build
 
