@@ -133,6 +133,36 @@ for (const [w, h] of [[390, 844], [1200, 900]]) {
     selectAll ? `control ${selectAll.w}x${selectAll.h}` : 'no visible select-all control',
     'selection entry point without a long-press');
 
+  // U15 — Settings is five scannable groups, and one click reaches any section. The page used to be
+  // a 23-item strip; a flat list that long is a search problem wearing navigation clothes.
+  await page.goto('https://mail.slothlee.xyz/settings', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(2500);
+  const settings = await page.evaluate(() => {
+    const nav = document.querySelector('nav[aria-label="Settings sections"]');
+    if (!nav) return null;
+    const labels = [...nav.querySelectorAll('.label, p')].map((e) => e.innerText.trim()).filter((t) => t && t.length < 24);
+    return { groups: [...new Set(labels)].length, items: nav.querySelectorAll('a, button').length };
+  });
+  if (!settings) {
+    record(`U15.${w}`, 'fail', 'no settings nav', '#/settings did not render its navigation');
+  } else {
+    const storage = page.getByRole('link', { name: /^Storage$/ }).first().or(page.getByRole('button', { name: /^Storage$/ }).first());
+    let landed = null;
+    if (await storage.count()) {
+      await storage.click();
+      await page.waitForTimeout(700);
+      landed = await page.evaluate(() => {
+        const s = document.querySelector('#storage');
+        return s ? Math.round(s.getBoundingClientRect().top) : null;
+      });
+    }
+    const ok = settings.groups === 5 && settings.items >= 15 && landed !== null && landed < 400;
+    record(`U15.${w}`, ok ? 'pass' : 'fail', `${settings.groups} groups, ${settings.items} items, Storage at ${landed}px`,
+      'one click must reach a section');
+  }
+  await page.goto('https://mail.slothlee.xyz/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(2000);
+
   // U12 — focus is visible on every stop. A focus ring that exists on inputs but not on buttons is
   // the common half-implementation; tabbing is the only way to see it.
   await page.locator('body').click({ position: { x: 5, y: 5 } }).catch(() => {});

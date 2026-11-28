@@ -52,12 +52,21 @@ const GROUPS = [
       { id: 'addresses', label: 'Addresses', title: 'Addresses', note: 'Extra addresses that deliver into this mailbox, and that replies can leave from.', Component: AliasesSection },
       // Mailboxes come right after the addresses they are made of: one is the
       // material, the other is how it is grouped.
-      { id: 'diagnostics', label: 'Diagnostics', title: 'Diagnostics', note: 'What the server holds for this account: messages, every alias with its received count, and every mailbox view.', Component: MailDiagnosticsSection },
-      { id: 'storage', label: 'Storage', title: 'Storage', note: 'How much mail this account is holding, and what happens to the rest.', Component: StorageSection },
-      { id: 'deliverability', label: 'Deliverability', title: 'Deliverability', note: 'What DMARC and TLS-RPT reporters have said about this domain in the last 30 days.', Component: DeliverabilitySection },
       { id: 'mailboxes', label: 'Mailboxes', title: 'Mailboxes', note: 'Name a set of your addresses so the inbox can be read one mailbox at a time, on every device.', Component: MailboxesSection },
       { id: 'notifications', label: 'Notifications', title: 'New mail notifications', note: 'How this browser tells you mail arrived while the app is closed.', Component: NotificationsSection },
       { id: 'appearance', label: 'Appearance', title: 'Appearance', note: 'Theme, row density and clock, stored on this device only.', Component: AppearanceSection },
+    ],
+  },
+  {
+    // Server truth lives apart from the mailbox's own settings: one is what the person controls,
+    // the other is what the server reports about the account and the domain. Mixing them made Mail
+    // seven items deep and put "Storage" next to "Appearance".
+    id: 'server',
+    label: 'Server',
+    items: [
+      { id: 'diagnostics', label: 'Diagnostics', title: 'Diagnostics', note: 'What the server holds for this account: messages, every alias with its received count, and every mailbox view.', Component: MailDiagnosticsSection },
+      { id: 'storage', label: 'Storage', title: 'Storage', note: 'How much mail this account is holding, and what happens to the rest.', Component: StorageSection },
+      { id: 'deliverability', label: 'Deliverability', title: 'Deliverability', note: 'What DMARC and TLS-RPT reporters have said about this domain in the last 30 days.', Component: DeliverabilitySection },
     ],
   },
   {
