@@ -316,12 +316,15 @@ export const userSigKey = async () => {
   return response.data
 }
 
-export const userSetCredentials = async (passwordHash, publicKey, encryptedPrivateKey) => {
+export const userSetCredentials = async (passwordHash, publicKey, encryptedPrivateKey, currentPasswordHash) => {
   const token = storage.getToken()
   const response = await api.post('/user/credentials', {
     password: passwordHash,
     public_key: publicKey,
     encrypted_private_key: encryptedPrivateKey,
+    // The server requires proof of the password being replaced: a bearer token proves a browser, not a
+    // person, and this call can replace the password and every key in one go.
+    current_password: currentPasswordHash,
   }, {
     headers: { Authorization: `Bearer ${token}` },
   })

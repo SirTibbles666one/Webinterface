@@ -57,6 +57,15 @@ export function ChangePasswordModal({ isOpen, onClose }) {
     if (newPwd.length < 1) { setFormError('New password cannot be empty'); return }
     if (newPwd !== confirmPwd) { setFormError('Passwords do not match'); return }
 
+    if (forgot) {
+      // Re-keying without proving the old password is a mailbox takeover: anyone with a stolen session could
+      // set a new password and new key and read everything from then on. The recovery key is the proof that
+      // exists for this case, and the recovery page already handles it.
+      setFormError('A password you cannot confirm is a key reset, and that needs your recovery key. '
+        + 'Open Settings → Recovery, restore the key, then change the password.')
+      return
+    }
+
     setPhase('working')
     abortRef.current = false
 
@@ -127,7 +136,8 @@ export function ChangePasswordModal({ isOpen, onClose }) {
 
       // 3. Push new credentials to server
       setStatus('Updating credentials on server…')
-      await userSetCredentials(newPasswordHash, newPublicKeyB64, newEncryptedKey)
+      // Proof of the current password travels with the change; the server refuses without it.
+      await userSetCredentials(newPasswordHash, newPublicKeyB64, newEncryptedKey, await hashPassword(currentPwd))
 
       // 4. Update local storage and session key, then write the re-encrypted messages
       //    accepts future requests with the new token (token is unchanged here)
