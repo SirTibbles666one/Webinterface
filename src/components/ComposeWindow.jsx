@@ -687,7 +687,10 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
               </div>
               {showCc && <AddressField label="Cc:" chips={ccChips} onChipsChange={setCcChips} />}
               {showBcc && <AddressField label="Bcc:" chips={bccChips} onChipsChange={setBccChips} />}
-              {myAliases.length > 1 && (
+              {/* One alias is still two identities — the account's own address and the alias. The row
+                  was hidden unless there were two aliases, so a single-alias account could never see,
+                  let alone change, which address a reply would leave from (UX-08). */}
+              {myAliases.length > 0 && (
                 <div className="flex items-start gap-2 py-1">
                   <span className="text-sm font-semibold text-muted-foreground w-16 shrink-0 py-1.5">From:</span>
                   {/* Phones get one row showing the chosen identity. Three wrapped rows of
