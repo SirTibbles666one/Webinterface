@@ -769,6 +769,9 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                       type="button"
                       onClick={() => setFromOpen((open) => !open)}
                       aria-expanded={fromOpen}
+                      // Named for what it does: this is the only way to see or change the sending
+                      // identity on a phone, and "the button showing an address" is not a name.
+                      aria-label="Choose the address to send from"
                       className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-border/70 px-3 text-[13px] text-ink-1"
                     >
                       <span className="truncate">
@@ -777,7 +780,16 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                       <ChevronDown className={`size-4 shrink-0 transition-transform duration-150 ${fromOpen ? 'rotate-180' : ''}`} />
                     </button>
                     {fromOpen && (
-                      <ul className="mt-1 overflow-hidden rounded-md border border-border/70">
+                      <ul className="mt-1 max-h-[45vh] overflow-y-auto rounded-md border border-border/70">
+                        <li>
+                          <button
+                            type="button"
+                            onClick={() => { setFromOpen(false); setAliasMaker(true); setAliasError('') }}
+                            className="flex min-h-11 w-full items-center gap-1.5 border-b border-border/70 px-3 text-left text-[13px] text-ink-3"
+                          >
+                            <Plus className="size-3.5" /> New alias…
+                          </button>
+                        </li>
                         {[{ local: '', address: myEmail }, ...myAliases].map((option) => (
                           <li key={option.local || 'primary'}>
                             <button
@@ -791,15 +803,6 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                             </button>
                           </li>
                         ))}
-                        <li>
-                          <button
-                            type="button"
-                            onClick={() => { setFromOpen(false); setAliasMaker(true); setAliasError('') }}
-                            className="flex min-h-11 w-full items-center gap-1.5 border-t border-border/70 px-3 text-left text-[13px] text-ink-3"
-                          >
-                            <Plus className="size-3.5" /> New alias…
-                          </button>
-                        </li>
                       </ul>
                     )}
                   </div>
