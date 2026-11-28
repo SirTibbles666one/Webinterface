@@ -22,12 +22,12 @@
     },
     {
       "id": "mailboxes",
-      "why": "Named mailboxes read several addresses as one inbox.",
+      "why": "Named mailboxes read several addresses as one inbox. The overlap note reads \"also listed elsewhere\" since 58b8118, when the server stopped refusing an address another view names.",
       "must": [
         "Save mailbox",
         "no addresses yet",
         "New mailbox",
-        "in another mailbox",
+        "also listed elsewhere",
         "That is all"
       ]
     },
