@@ -98,6 +98,24 @@ for (const [w, h] of [[390, 844], [1200, 900]]) {
   }
   record(`U0.${w}`, 'pass', 'signed in', 'inbox rendered with a compose control, no password field');
 
+  // U17 — a menu is a menu: role=menu/menuitem for the screen reader, Escape to close. Whichever
+  // Radix menu this surface offers (account menu on desktop, message actions on a phone) — Radix
+  // marks its trigger with aria-haspopup="menu".
+  const menuTrigger = page.locator('button[aria-haspopup="menu"]').first();
+  if (await menuTrigger.count()) {
+    await menuTrigger.click();
+    await page.waitForTimeout(700);
+    const menuCount = await page.locator('[role=menu]').count();
+    const itemCount = await page.locator('[role=menuitem]').count();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    const menuClosed = (await page.locator('[role=menu]').count()) === 0;
+    record(`U17.${w}`, menuCount === 1 && itemCount >= 1 && menuClosed ? 'pass' : 'fail',
+      `${menuCount} menu, ${itemCount} items, closed=${menuClosed}`, 'aria-haspopup="menu" trigger');
+  } else {
+    record(`U17.${w}`, 'skip', 'no menu trigger found', 'no aria-haspopup="menu" control on this surface');
+  }
+
   const wire = await page.evaluate(() => {
     const entries = performance.getEntriesByType('resource');
     return {

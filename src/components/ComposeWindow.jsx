@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { X, Minus, Send, ChevronUp, Loader2, AlertCircle, CheckCircle2, Paperclip, Trash2, Flame, Link2, Clock, ChevronDown, SlidersHorizontal } from 'lucide-react'
+import { Plus, X, Minus, Send, ChevronUp, Loader2, AlertCircle, CheckCircle2, Paperclip, Trash2, Flame, Link2, Clock, ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { AddressField } from '@/components/compose/AddressField'
 import { AttachmentChip } from '@/components/compose/AttachmentChip'
 import { TiptapEditor } from '@/components/compose/TiptapEditor'
@@ -9,7 +9,7 @@ import { useResizable } from '@/hooks/useResizable'
 import { useVisualViewport } from '@/hooks/useVisualViewport'
 import { useIsPhone } from '@/hooks/useIsPhone'
 import { Lock, LockOpen } from 'lucide-react'
-import { listAliases } from '@/api'
+import { listAliases, createAlias } from '@/api'
 import { keyCoverage, encryptBody, encryptAttachment, hasIdentity, importPublicKey, sealToRecipients, sealWithPassphrase, sealFileWithPassphrase } from '@/pgp'
 import { makePassphrase } from '@/lib/passphrase'
 import { lookupKey } from '@/lib/wkd'
@@ -105,6 +105,12 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
   const [showCc, setShowCc] = useState(() => (replyData?.cc?.length ?? 0) > 0)
   const [showBcc, setShowBcc] = useState(() => (replyData?.bcc?.length ?? 0) > 0)
   const [myAliases, setMyAliases] = useState([])
+  // Creating an address while composing is the StartMail shape: the moment you need a name you have
+  // not got, you make it here and send from it — no trip to Settings mid-message.
+  const [aliasMaker, setAliasMaker] = useState(false)
+  const [aliasName, setAliasName] = useState('')
+  const [aliasBusy, setAliasBusy] = useState(false)
+  const [aliasError, setAliasError] = useState('')
   const [whenOpen, setWhenOpen] = useState(false)
   const ephemeralPayload = () => {
     if (vanish === 'read') return { deletes_on_read: true }
@@ -140,6 +146,31 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  /** Create the address in place and switch the From to it. */
+  const makeAlias = async () => {
+    const local = aliasName.trim().toLowerCase()
+    if (!/^[a-z0-9][a-z0-9._-]{1,30}$/.test(local)) {
+      setAliasError('Use letters, numbers, dots or dashes — 2 to 31 characters.')
+      return
+    }
+    setAliasBusy(true)
+    setAliasError('')
+    try {
+      await createAlias({ local, label: 'Created while composing' })
+      const data = await listAliases()
+      setMyAliases((data.aliases ?? []).filter((a) => !a.disabled_at))
+      setFromAlias(local)
+      setAliasMaker(false)
+      setAliasName('')
+    } catch (e) {
+      setAliasError(e?.response?.data?.error || 'That address could not be created.')
+    } finally {
+      setAliasBusy(false)
+    }
+  }
+
+  const aliasDomain = myEmail.split('@').slice(1).join('@') || 'slothlee.xyz'
 
   // An attachment arrives as base64; sealing wants the bytes themselves.
   const attFileBytes = (att) => {
@@ -692,7 +723,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
               {/* One alias is still two identities — the account's own address and the alias. The row
                   was hidden unless there were two aliases, so a single-alias account could never see,
                   let alone change, which address a reply would leave from (UX-08). */}
-              {myAliases.length > 0 && (
+              {(
                 <div className="flex items-start gap-2 py-1">
                   <span className="text-sm font-semibold text-muted-foreground w-16 shrink-0 py-1.5">From:</span>
                   {/* Phones get one row showing the chosen identity. Three wrapped rows of
@@ -723,6 +754,13 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                         {a.address}
                       </button>
                     ))}
+                    <button
+                      type="button"
+                      onClick={() => { setAliasMaker(true); setAliasError('') }}
+                      className="inline-flex items-center gap-1 rounded-full border border-dashed border-border/70 px-2 py-1 text-[12px] text-ink-3 transition-colors hover:border-primary/50 hover:text-primary max-sm:min-h-[44px] max-sm:px-3"
+                    >
+                      <Plus className="size-3" /> New alias
+                    </button>
                   </div>
                   <div className="flex-1 min-w-0 py-1 sm:hidden">
                     <button
@@ -751,12 +789,51 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                             </button>
                           </li>
                         ))}
+                        <li>
+                          <button
+                            type="button"
+                            onClick={() => { setFromOpen(false); setAliasMaker(true); setAliasError('') }}
+                            className="flex min-h-11 w-full items-center gap-1.5 border-t border-border/70 px-3 text-left text-[13px] text-ink-3"
+                          >
+                            <Plus className="size-3.5" /> New alias…
+                          </button>
+                        </li>
                       </ul>
                     )}
                   </div>
                 </div>
               )}
             </div>
+            {aliasMaker && (
+              <div className="flex flex-wrap items-center gap-1.5 pb-1 pl-1 sm:pl-[4.5rem]" data-testid="alias-maker">
+                <input
+                  autoFocus
+                  value={aliasName}
+                  onChange={(e) => setAliasName(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); makeAlias() } }}
+                  placeholder="new-alias"
+                  aria-label="New alias name"
+                  className="w-40 rounded-md border border-border/70 bg-transparent px-2 py-1 text-[13px] outline-none focus:ring-2 focus:ring-ring/40 max-sm:min-h-11"
+                />
+                <span className="text-[12px] text-ink-3">@{aliasDomain}</span>
+                <button
+                  type="button"
+                  onClick={makeAlias}
+                  disabled={aliasBusy}
+                  className="rounded-md bg-primary px-2.5 py-1 text-[12px] font-medium text-primary-foreground disabled:opacity-50 max-sm:min-h-11"
+                >
+                  {aliasBusy ? 'Creating…' : 'Create and use'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setAliasMaker(false); setAliasName(''); setAliasError('') }}
+                  className="rounded-md px-2 py-1 text-[12px] text-ink-3 hover:text-ink-1 max-sm:min-h-11"
+                >
+                  Cancel
+                </button>
+                {aliasError && <p role="alert" className="w-full text-[12px] text-destructive">{aliasError}</p>}
+              </div>
+            )}
             <div className="flex items-center gap-2 px-6">
               <span className="text-xs font-semibold text-foreground/40 shrink-0 py-1.5">Subject:</span>
               <input

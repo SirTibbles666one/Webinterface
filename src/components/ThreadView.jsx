@@ -1,5 +1,11 @@
 import { Fragment, useState } from 'react'
 import { ChevronDown, MoreHorizontal, Star, MailOpen, Mail, Trash2, Paperclip } from 'lucide-react'
+import {
+  DropdownMenuRoot,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu'
 
 /**
  * A conversation, opened as its own screen.
@@ -16,15 +22,9 @@ import { ChevronDown, MoreHorizontal, Star, MailOpen, Mail, Trash2, Paperclip } 
 export function ThreadView({ cards, label, count, onBack, renderMessage, messageActions }) {
   // The newest message arrives open: it is why the conversation was opened.
   const [open, setOpen] = useState(() => new Set(cards.length ? [String(cards[0].uid)] : []))
-  // Starring, marking and deleting lived in the reader header this screen hides. Without a menu
-  // of its own a conversation could be read and answered, but not tidied.
-  const [menuFor, setMenuFor] = useState(null)
   // Where this conversation stops being read. With the newest open, nothing else says it.
   const firstUnread = cards.findIndex((c) => c.unread)
   const toggle = (uid) => {
-    // A menu left open while its card collapses is clipped by the card's own overflow, which
-    // reads as a stray row wedged between two cards. Closing it costs nothing.
-    setMenuFor(null)
     setOpen((prev) => {
       const next = new Set(prev)
       const key = String(uid)
@@ -78,7 +78,7 @@ export function ThreadView({ cards, label, count, onBack, renderMessage, message
                     // aria-expanded says the state; without a name a screen reader announces "button,
                     // expanded" and nothing else, so the sender is the name and the verb is the state.
                     aria-label={`${isOpen ? 'Collapse' : 'Expand'} message from ${card.sender || 'unknown sender'}`}
-                    className="flex min-w-0 flex-1 items-center gap-2 text-left transition-colors duration-120 active:bg-accent/60"
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-2 self-stretch text-left transition-colors duration-120 active:bg-accent/60"
                   >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span
@@ -111,50 +111,41 @@ export function ThreadView({ cards, label, count, onBack, renderMessage, message
 </button>
 
                   {messageActions && (
-                    <button
-                      type="button"
-                      onClick={() => setMenuFor((v) => (String(v) === String(card.uid) ? null : card.uid))}
-                      aria-label="Actions for this message"
-                      aria-expanded={String(menuFor) === String(card.uid)}
-                      className="flex size-10 shrink-0 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-accent hover:text-ink-1"
-                    >
-                      <MoreHorizontal className="size-4" />
-                    </button>
+                    <DropdownMenuRoot>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label="Actions for this message"
+                          className="flex size-10 shrink-0 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-accent hover:text-ink-1"
+                        >
+                          <MoreHorizontal className="size-4" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      {/* The menu was a hand-rolled div of buttons: no role, no arrow keys, no
+                          Escape, and nothing to announce. The shared Radix menu gives all three,
+                          and matches the account menu already in the shell. */}
+                      <DropdownMenuContent align="end" className="w-48">
+                        <DropdownMenuItem onSelect={() => messageActions.toggleStar(card.uid)}>
+                          <Star className={`size-4 ${card.starred ? 'text-primary' : 'text-ink-3'}`} />
+                          {card.starred ? 'Unstar' : 'Star'}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            if (card.unread) messageActions.markRead(card.uid)
+                            else messageActions.markUnread(card.uid)
+                          }}
+                        >
+                          {card.unread ? <MailOpen className="size-4 text-ink-3" /> : <Mail className="size-4 text-ink-3" />}
+                          {card.unread ? 'Mark as read' : 'Mark as unread'}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => messageActions.remove(card.uid)} className="text-destructive">
+                          <Trash2 className="size-4" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenuRoot>
                   )}
                 </div>
-
-                {String(menuFor) === String(card.uid) && messageActions && (
-                  <div className="absolute right-2 top-12 z-20 w-48 overflow-hidden rounded-lg border border-line bg-popover shadow-lg">
-                    <button
-                      type="button"
-                      onClick={() => { messageActions.toggleStar(card.uid); setMenuFor(null) }}
-                      className="flex min-h-11 w-full items-center gap-2 px-3 text-left text-[13px] text-ink-1 hover:bg-accent"
-                    >
-                      <Star className={`size-4 ${card.starred ? 'text-primary' : 'text-ink-3'}`} />
-                      {card.starred ? 'Unstar' : 'Star'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (card.unread) messageActions.markRead(card.uid)
-                        else messageActions.markUnread(card.uid)
-                        setMenuFor(null)
-                      }}
-                      className="flex min-h-11 w-full items-center gap-2 px-3 text-left text-[13px] text-ink-1 hover:bg-accent"
-                    >
-                      {card.unread ? <MailOpen className="size-4 text-ink-3" /> : <Mail className="size-4 text-ink-3" />}
-                      {card.unread ? 'Mark as read' : 'Mark as unread'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { messageActions.remove(card.uid); setMenuFor(null) }}
-                      className="flex min-h-11 w-full items-center gap-2 px-3 text-left text-[13px] text-destructive hover:bg-accent"
-                    >
-                      <Trash2 className="size-4" />
-                      Delete
-                    </button>
-                  </div>
-                )}
                 {isOpen && (
                   <div className="thread-card border-t border-line">
                     {renderMessage(card.uid)}
