@@ -55,7 +55,7 @@ function readSessionKey(session, username = '') {
   if (!raw) return null
   try {
     const parsed = JSON.parse(raw)
-    if (parsed && typeof parsed.k === 'string' && parsed.u) {
+    if (parsed && typeof parsed.k === 'string' && typeof parsed.u === 'string' && 'u' in parsed) {
       if (username && parsed.u !== username) {
         session.removeItem(SESSION_KEY)
         return null

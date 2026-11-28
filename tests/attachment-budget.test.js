@@ -12,13 +12,13 @@ describe('the attachment budget', () => {
     expect(wireBytesFor(MAX_TOTAL_ATTACHMENT_BYTES)).toBeLessThan(MAX_REQUEST_BYTES)
   })
 
-  it('fits the 21.5 MB file that failed in production, because the cap moved', () => {
+  it('refuses the 21.5 MB file in the UI, and everything it does accept still fits the request', () => {
+    // The cap moved DOWN after this test was written: base64 adds a third, so a 21.5 MB pick left the
+    // browser as ~29 MB against a 25 MB body limit — accepted by the picker, impossible to send. The cap is
+    // 18 MB now, so this file is refused before it is attached, and the largest permitted total still fits.
     const picked = Math.round(21.5 * 1024 * 1024)
-    // It left the browser as ~78 MB against a 40 MB cap: accepted by the UI, impossible to send.
-    expect(wireBytesFor(picked)).toBeGreaterThan(40 * 1024 * 1024)
-    // With the cap at 96 MB it fits, so the attachment the reader picked is the one that sends.
-    expect(wireBytesFor(picked)).toBeLessThan(MAX_REQUEST_BYTES)
-    expect(picked).toBeLessThan(MAX_TOTAL_ATTACHMENT_BYTES)
+    expect(picked).toBeGreaterThan(MAX_TOTAL_ATTACHMENT_BYTES)
+    expect(wireBytesFor(MAX_TOTAL_ATTACHMENT_BYTES)).toBeLessThan(MAX_REQUEST_BYTES)
   })
 
   it('refuses what even the raised caps cannot carry', () => {
