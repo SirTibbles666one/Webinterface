@@ -112,18 +112,18 @@ export function AliasesSection() {
     <section className="mt-4 rounded-xl bg-secondary/60 p-3">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold">Addresses</h3>
-        <span className="text-[11px] text-ink-3">
+        <span className="text-[12px] text-ink-3">
           {rows.length}/{limit}
         </span>
       </div>
-      <p className="mt-1 text-[11px] text-ink-2">
+      <p className="mt-1 text-[12px] text-ink-2">
         Hand out one of these instead of your real address. Mail arrives here as usual; switching it off makes
         senders bounce, and everything already delivered stays.
       </p>
 
       {made && rows.some((r) => r.address === made) && (
         <div className="mt-2 rounded-lg border border-primary/30 bg-primary/[0.06] p-2">
-          <p className="text-[11px] text-ink-2">Ready to use:</p>
+          <p className="text-[12px] text-ink-2">Ready to use:</p>
           <div className="mt-1 flex items-center gap-2">
             <code className="text-xs font-mono break-all">{made}</code>
             <button type="button" onClick={() => copy(made)} className="text-primary" title="Copy">
@@ -159,7 +159,7 @@ export function AliasesSection() {
       {/* What the name will do, before it exists. The old form created an address and left the person
           to work out where mail would land and whether a view was needed. */}
       {want.trim() && !rows.some((r) => r.address === `${want.trim().toLowerCase()}@slothlee.xyz`) && (
-        <p className="mt-1.5 text-[11px] text-ink-3">
+        <p className="mt-1.5 text-[12px] text-ink-3">
           <code className="font-mono text-ink-2">{want.trim().toLowerCase()}@slothlee.xyz</code> delivers
           into this mailbox. Mail to it appears in your inbox with an <span className="text-ink-2">alias label</span>,
           and replies leave from it. No view is created: add it to one if you want a separate lens.
@@ -175,12 +175,12 @@ export function AliasesSection() {
                 row.disabled_at ? 'opacity-55' : ''
               }`}
             >
-              <code className="text-[11px] font-mono break-all">{row.address}</code>
-              {row.label && <span className="text-[11px] text-ink-3">· {row.label}</span>}
-              <span className="text-[11px] text-ink-3">
+              <code className="text-[12px] font-mono break-all">{row.address}</code>
+              {row.label && <span className="text-[12px] text-ink-3">· {row.label}</span>}
+              <span className="text-[12px] text-ink-3">
                 · {row.received} {row.received === 1 ? 'message' : 'messages'}
               </span>
-              {row.disabled_at && <span className="text-[11px] text-warn">off</span>}
+              {row.disabled_at && <span className="text-[12px] text-warn">off</span>}
               <span className="ml-auto flex items-center gap-2">
                 <button type="button" onClick={() => copy(row.address)} className="text-ink-2" title="Copy">
                   {copied === row.address ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -190,7 +190,7 @@ export function AliasesSection() {
                   onClick={() => toggleJunk(row)}
                   disabled={busy}
                   aria-pressed={Boolean(row.junk)}
-                  className={`rounded px-1 text-[10px] disabled:opacity-40 ${
+                  className={`rounded px-1 text-[12px] disabled:opacity-40 ${
                     row.junk ? 'bg-warn/20 px-1.5 font-medium text-warn' : 'text-ink-3'
                   }`}
                   title={row.junk ? 'Mail to this address goes to Junk — click to send it to the inbox' : 'Send mail to this address to Junk'}
@@ -221,7 +221,7 @@ export function AliasesSection() {
         </ul>
       )}
 
-      <p className="mt-2 text-[11px] text-ink-3">
+      <p className="mt-2 text-[12px] text-ink-3">
         {active === 0
           ? 'No address is currently accepting mail.'
           : `${active} address${active === 1 ? ' is' : 'es are'} accepting mail.`}{' '}
@@ -230,7 +230,7 @@ export function AliasesSection() {
         in the From row while composing.
       </p>
 
-      {error && <p className="mt-1 text-[11px] text-destructive">{error}</p>}
+      {error && <p className="mt-1 text-[12px] text-destructive">{error}</p>}
     </section>
   )
 }

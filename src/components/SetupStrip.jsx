@@ -44,7 +44,7 @@ export default function SetupStrip({ items, onOpen, onDismiss }) {
           <button
             type="button"
             onClick={() => onOpen(items[0]?.href)}
-            className="rounded-md px-2 py-1 text-[11.5px] font-medium text-sand transition-colors duration-120 hover:bg-sand/10 max-sm:min-h-11 max-sm:px-2.5"
+            className="rounded-md px-2 py-1 text-[12px] font-medium text-sand transition-colors duration-120 hover:bg-sand/10 max-sm:min-h-11 max-sm:px-2.5"
           >
             Set up
           </button>

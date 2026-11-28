@@ -345,8 +345,8 @@ export default function KeysSection({ accountEmail }) {
 
         {mode === 'overview' && backupDue && (
           <div className="mb-3 rounded-lg border border-destructive/40 bg-destructive/5 p-2 space-y-1">
-            <p className="text-[11px] font-medium text-destructive">No backup file yet</p>
-            <p className="text-[11px] text-ink-2">
+            <p className="text-[12px] font-medium text-destructive">No backup file yet</p>
+            <p className="text-[12px] text-ink-2">
               Your key is stored on your account, wrapped with your password, so signing in on another device brings
               it back. A backup file is still worth keeping: if you forget the password, the account copy cannot be
               opened — by you or by this service.
@@ -354,7 +354,7 @@ export default function KeysSection({ accountEmail }) {
             <button
               type="button"
               onClick={downloadKeyBackup}
-              className="text-[11px] px-2 py-1 rounded bg-primary/15 text-primary"
+              className="text-[12px] px-2 py-1 rounded bg-primary/15 text-primary"
             >
               save a key backup now
             </button>
@@ -362,14 +362,14 @@ export default function KeysSection({ accountEmail }) {
         )}
         {mode === 'overview' && conflicts.length > 0 && (
           <div className="mb-3 rounded-lg border border-warn/40 bg-warn-surface p-2 space-y-2">
-            <p className="text-[11px] font-medium text-warn">
+            <p className="text-[12px] font-medium text-warn">
               Two different keys for the same address
             </p>
             {conflicts.map((c) => (
-              <div key={c.email} className="text-[11px] text-ink-2 space-y-1">
+              <div key={c.email} className="text-[12px] text-ink-2 space-y-1">
                 <div className="font-medium text-ink-1 break-all">{c.email}</div>
-                <div className="font-mono text-[10px] break-all">yours: …{(c.pinned || '').slice(-16)}</div>
-                <div className="font-mono text-[10px] break-all">their message: …{(c.incoming || '').slice(-16)}</div>
+                <div className="font-mono text-[12px] break-all">yours: …{(c.pinned || '').slice(-16)}</div>
+                <div className="font-mono text-[12px] break-all">their message: …{(c.incoming || '').slice(-16)}</div>
                 <div className="flex gap-2 pt-0.5">
                   <button type="button" onClick={() => adoptSenderKey(c.email)} className="px-2 py-1 rounded bg-primary/15 text-primary">
                     use theirs
@@ -378,7 +378,7 @@ export default function KeysSection({ accountEmail }) {
                     keep mine
                   </button>
                 </div>
-                <p className="text-[10px] text-ink-3">
+                <p className="text-[12px] text-ink-3">
                   A published key can be out of date; a key inside their message is the one their app uses. Confirm the
                   fingerprint with them if it matters.
                 </p>
@@ -387,15 +387,15 @@ export default function KeysSection({ accountEmail }) {
           </div>
         )}
         {mode === 'overview' && (
-          <p className="text-[10px] uppercase tracking-wide text-ink-3 mt-4 first:mt-0">Keys &amp; backup</p>
+          <p className="text-[12px] uppercase tracking-wide text-ink-3 mt-4 first:mt-0">Keys &amp; backup</p>
         )}
         {mode === 'overview' && (
           <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-line/60 px-3 py-2.5">
-            <span className="text-[11px] text-ink-2">Move these keys to another device:</span>
-            <button type="button" onClick={downloadKeyBackup} className="text-[11px] underline underline-offset-2 text-primary/90">
+            <span className="text-[12px] text-ink-2">Move these keys to another device:</span>
+            <button type="button" onClick={downloadKeyBackup} className="text-[12px] underline underline-offset-2 text-primary/90">
               download key backup
             </button>
-            <label className="text-[11px] underline underline-offset-2 text-primary/90 cursor-pointer">
+            <label className="text-[12px] underline underline-offset-2 text-primary/90 cursor-pointer">
               restore from backup
               <input
                 type="file"
@@ -407,7 +407,7 @@ export default function KeysSection({ accountEmail }) {
           </div>
         )}
         {mode === 'overview' && (
-          <p className="text-[10px] uppercase tracking-wide text-ink-3 mt-4 first:mt-0">Your identity</p>
+          <p className="text-[12px] uppercase tracking-wide text-ink-3 mt-4 first:mt-0">Your identity</p>
         )}
         {mode === 'overview' && (
           <>
@@ -417,7 +417,7 @@ export default function KeysSection({ accountEmail }) {
                   <ShieldCheck className="w-4 h-4 text-primary" />
                   {identity.name} &lt;{identity.email}&gt;
                 </p>
-                <p className="text-[11px] font-mono break-all text-ink-3">
+                <p className="text-[12px] font-mono break-all text-ink-3">
                   {identity.fingerprint.replace(/(.{4})/g, '$1 ').trim()}
                 </p>
               </div>
@@ -443,7 +443,7 @@ export default function KeysSection({ accountEmail }) {
             {identity && (
               <div className="rounded-md border border-line/70 p-2.5 space-y-1.5">
                 <p className="text-xs font-medium text-ink-2">Automatic discovery (WKD)</p>
-                <p className="text-[11px] text-ink-3">
+                <p className="text-[12px] text-ink-3">
                   {wkd?.published
                     ? `Published — other mail clients can fetch this key for ${identity.email} without asking you.`
                     : 'Publish your public key so other mail clients can find it automatically instead of you sending it by hand.'}
@@ -459,7 +459,7 @@ export default function KeysSection({ accountEmail }) {
                     {wkd?.published ? 'Re-publish key' : 'Publish for discovery'}
                   </Button>
                   {wkd?.published && wkd?.fingerprint && (
-                    <span className="text-[10px] font-mono text-ink-3 truncate">
+                    <span className="text-[12px] font-mono text-ink-3 truncate">
                       …{String(wkd.fingerprint).slice(-16)}
                     </span>
                   )}
@@ -470,7 +470,7 @@ export default function KeysSection({ accountEmail }) {
             {identity && (
               <div className="rounded-md border border-line/70 p-2.5 space-y-1.5">
                 <p className="text-xs font-medium text-ink-2">Public keyserver</p>
-                <p className="text-[11px] text-ink-3">
+                <p className="text-[12px] text-ink-3">
                   keys.openpgp.org lets anyone find your key by address. They email a
                   verification link first, so only you can publish it.
                 </p>
@@ -478,7 +478,7 @@ export default function KeysSection({ accountEmail }) {
                   {ksBusy ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : null}
                   Publish to keys.openpgp.org
                 </Button>
-                {ksNote && <p className="text-[11px] text-primary/90">{ksNote}</p>}
+                {ksNote && <p className="text-[12px] text-primary/90">{ksNote}</p>}
               </div>
             )}
 
@@ -515,28 +515,28 @@ export default function KeysSection({ accountEmail }) {
                           <button
                             type="button"
                             onClick={() => setVerifying(c.email)}
-                            className="block text-[10px] text-warn text-left"
+                            className="block text-[12px] text-warn text-left"
                           >
                             unverified — tap to check the fingerprint
                           </button>
                         )}
                         {c.verified && (
-                          <span className="block text-[10px] text-ok">verified</span>
+                          <span className="block text-[12px] text-ok">verified</span>
                         )}
                         {verifying === c.email && (
                           <div className="mt-1 rounded border border-line/70 p-1.5 space-y-1">
-                            <p className="text-[10px] text-ink-2">
+                            <p className="text-[12px] text-ink-2">
                               Read this to them over a call, or compare it with the fingerprint their app shows. If it
                               matches, confirm.
                             </p>
-                            <p className="font-mono text-[11px] break-all leading-snug">
+                            <p className="font-mono text-[12px] break-all leading-snug">
                               {(c.fingerprint.match(/.{1,4}/g) || []).join(' ')}
                             </p>
                             <div className="flex gap-2">
-                              <button type="button" onClick={() => confirmVerified(c.email)} className="px-2 py-1 rounded bg-primary/15 text-primary text-[11px]">
+                              <button type="button" onClick={() => confirmVerified(c.email)} className="px-2 py-1 rounded bg-primary/15 text-primary text-[12px]">
                                 it matches
                               </button>
-                              <button type="button" onClick={() => setVerifying('')} className="px-2 py-1 rounded border border-line/70 text-[11px]">
+                              <button type="button" onClick={() => setVerifying('')} className="px-2 py-1 rounded border border-line/70 text-[12px]">
                                 cancel
                               </button>
                             </div>
@@ -550,7 +550,7 @@ export default function KeysSection({ accountEmail }) {
                               navigator.clipboard?.writeText(c.fingerprint)
                               setNotice(`Copied the fingerprint for ${c.email}`)
                             }}
-                            className="block text-[10px] font-mono text-ink-3 hover:text-primary/80 text-left leading-tight break-all"
+                            className="block text-[12px] font-mono text-ink-3 hover:text-primary/80 text-left leading-tight break-all"
                           >
                             {(c.fingerprint.match(/.{1,4}/g) || []).join(' ')}
                           </button>
@@ -588,7 +588,7 @@ export default function KeysSection({ accountEmail }) {
               onChange={(e) => setArmorIn(e.target.value)}
               rows={7}
               spellCheck={false}
-              className="w-full rounded-md border border-line bg-background px-3 py-2 text-[11px] font-mono outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-md border border-line bg-background px-3 py-2 text-[12px] font-mono outline-none focus:ring-1 focus:ring-primary"
               placeholder="-----BEGIN PGP PUBLIC KEY BLOCK-----"
             />
           </>
@@ -605,7 +605,7 @@ export default function KeysSection({ accountEmail }) {
               value={identity.publicKey}
               rows={7}
               spellCheck={false}
-              className="w-full rounded-md border border-line bg-background px-3 py-2 text-[11px] font-mono outline-none"
+              className="w-full rounded-md border border-line bg-background px-3 py-2 text-[12px] font-mono outline-none"
             />
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" size="sm" onClick={copyKey}>
@@ -619,7 +619,7 @@ export default function KeysSection({ accountEmail }) {
             </div>
 
             <div className="rounded-md border border-line/70 p-2.5 space-y-1.5">
-              <p className="text-[11px] text-ink-2">
+              <p className="text-[12px] text-ink-2">
                 Back up the private key to move this identity to another device. It stays
                 protected by your passphrase — anyone who has the file <em>and</em> the
                 passphrase can read your mail.

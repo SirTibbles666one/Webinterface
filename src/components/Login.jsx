@@ -303,11 +303,11 @@ const Login = () => {
 
               {loading && (
                 hasSubtleCrypto ? (
-                  <p className="text-center text-[11.5px] text-ink-3">
+                  <p className="text-center text-[12px] text-ink-3">
                     Generating a 4096-bit key pair. This takes a few seconds on a phone.
                   </p>
                 ) : (
-                  <p className="text-center text-[11.5px] font-medium text-destructive">
+                  <p className="text-center text-[12px] font-medium text-destructive">
                     No secure context — using a slow software fallback. Mail is still encrypted,
                     it just takes longer.
                   </p>

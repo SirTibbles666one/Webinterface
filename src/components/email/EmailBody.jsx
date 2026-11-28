@@ -434,7 +434,7 @@ function MailFrame({ html, senderThemed }) {
             // Only when the shrink is big enough to notice. A message fitted to 91% so
             // the whole thing lands on the screen needs no explaining; a fixed 620px
             // newsletter shown at 55% does, or the small type looks like a bug.
-            <p className="text-[11.5px] text-ink-3">
+            <p className="text-[12px] text-ink-3">
               This message is laid out at {view.layout} px and shown at{' '}
               {Math.round(view.scale * 100)}% so none of it is cut off.
             </p>

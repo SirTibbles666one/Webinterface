@@ -117,7 +117,7 @@ export function AddressField({ label, chips, onChipsChange }) {
       >
         <span className="text-xs font-semibold text-foreground/40 w-7 shrink-0">{label}</span>
         <span className="min-w-0 flex-1 truncate text-sm text-foreground/90">{chips.join(', ')}</span>
-        <span className="shrink-0 text-[11px] text-ink-3" aria-hidden="true">edit</span>
+        <span className="shrink-0 text-[12px] text-ink-3" aria-hidden="true">edit</span>
       </div>
     )
   }

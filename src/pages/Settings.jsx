@@ -263,7 +263,7 @@ export default function Settings() {
           <span className="display text-[16px] text-ink-1">
             {phone && opened ? opened.label : 'Settings'}
           </span>
-          <span className="mono ml-auto hidden truncate text-[11.5px] text-ink-3 sm:inline">{email}</span>
+          <span className="mono ml-auto hidden truncate text-[12px] text-ink-3 sm:inline">{email}</span>
           <button
             onClick={signOut}
             className="rounded-md p-2 text-ink-3 transition-colors duration-120 hover:bg-accent hover:text-ink-1 max-sm:ml-auto max-sm:p-3"
@@ -338,7 +338,7 @@ export default function Settings() {
                           {item.label}
                         </span>
                         {tileState(item.id) && (
-                          <span className="mt-0.5 text-[11.5px] leading-snug text-ink-3">
+                          <span className="mt-0.5 text-[12px] leading-snug text-ink-3">
                             {tileState(item.id)}
                           </span>
                         )}

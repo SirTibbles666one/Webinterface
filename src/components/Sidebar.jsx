@@ -135,13 +135,13 @@ const Sidebar = ({
       <nav className="flex gap-1 px-2.5 pb-2.5" aria-label="Products">
         <span
           aria-current="page"
-          className="flex h-6 items-center rounded-md bg-secondary px-2.5 text-[11px] font-medium text-ink-1 max-md:h-11 max-md:px-3"
+          className="flex h-6 items-center rounded-md bg-secondary px-2.5 text-[12px] font-medium text-ink-1 max-md:h-11 max-md:px-3"
         >
           Mail
         </span>
         <a
           href="https://app.slothlee.xyz/"
-          className="flex h-6 items-center rounded-md px-2.5 text-[11px] text-ink-3 transition-colors duration-120 hover:bg-secondary/60 hover:text-ink-1 max-md:h-11 max-md:min-w-11 max-md:justify-center max-md:px-3"
+          className="flex h-6 items-center rounded-md px-2.5 text-[12px] text-ink-3 transition-colors duration-120 hover:bg-secondary/60 hover:text-ink-1 max-md:h-11 max-md:min-w-11 max-md:justify-center max-md:px-3"
         >
           Bot
         </a>
@@ -171,7 +171,7 @@ const Sidebar = ({
               <span className={isActive ? 'font-medium' : ''}>{label}</span>
               {badge > 0 && (
                 <span
-                  className={`mono ml-auto text-[11px] ${
+                  className={`mono ml-auto text-[12px] ${
                     isActive ? 'text-ink-2' : id === 'inbox' ? 'text-ink-2' : 'text-ink-3'
                   }`}
                 >
@@ -238,7 +238,7 @@ const Sidebar = ({
                   aria-hidden="true"
                 />
                 <span className="truncate text-left">{group.title}</span>
-                {count > 0 && <span className="mono ml-auto text-[11px] text-ink-3">{count}</span>}
+                {count > 0 && <span className="mono ml-auto text-[12px] text-ink-3">{count}</span>}
               </button>
 
               <div className="absolute right-1.5 top-1/2 -translate-y-1/2 opacity-0 transition-opacity duration-120 group-hover/item:opacity-100 focus-within:opacity-100">
@@ -301,7 +301,7 @@ const Sidebar = ({
             both questions cost a round of "nothing has changed" to answer. Staff only —
             a customer paying for a mailbox should not read a commit hash under Settings. */}
         {showBuildStamp && (
-          <p className="mono mt-1.5 px-1.5 text-[10px] leading-tight text-ink-3/70">
+          <p className="mono mt-1.5 px-1.5 text-[12px] leading-tight text-ink-3/70">
             {__BUILD_ID__} · {viewport}
           </p>
         )}

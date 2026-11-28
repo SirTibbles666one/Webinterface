@@ -79,13 +79,13 @@ export function TopBar({
             }}
             className="h-9 w-full rounded-lg border border-line bg-secondary/50 pl-9 pr-14 text-[13px] text-ink-1 placeholder:text-ink-3 focus:border-line-strong focus:bg-secondary max-sm:h-11"
           />
-          <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-line px-1.5 py-0.5 mono text-[10px] text-ink-3 sm:block">
+          <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-line px-1.5 py-0.5 mono text-[12px] text-ink-3 sm:block">
             {hint}
           </kbd>
         </div>
 
         <div className="ml-auto flex items-center gap-1">
-          <span className="mono hidden max-w-[200px] truncate pr-2 text-[11.5px] text-ink-3 lg:inline" title={{userEmail}}>{userEmail}</span>
+          <span className="mono hidden max-w-[200px] truncate pr-2 text-[12px] text-ink-3 lg:inline" title={{userEmail}}>{userEmail}</span>
 
           <DropdownMenuRoot>
             <DropdownMenuTrigger asChild>
@@ -93,7 +93,7 @@ export function TopBar({
                 className="flex items-center gap-1.5 rounded-md py-1.5 pl-2 pr-1.5 text-[12.5px] text-ink-2 transition-colors duration-120 hover:bg-accent hover:text-ink-1 max-sm:min-h-11"
                 aria-label="Account menu"
               >
-                <span className="flex size-6 items-center justify-center rounded-full bg-secondary text-[10px] font-semibold uppercase text-ink-2">
+                <span className="flex size-6 items-center justify-center rounded-full bg-secondary text-[12px] font-semibold uppercase text-ink-2">
                   {(userEmail || '?').slice(0, 2)}
                 </span>
                 <ChevronDown className="size-3.5 text-ink-3" />
@@ -131,7 +131,7 @@ export function TopBar({
           </span>
           <button
             onClick={onRetryServer}
-            className="shrink-0 rounded-md border border-destructive/40 px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-120 hover:bg-destructive/15"
+            className="shrink-0 rounded-md border border-destructive/40 px-2.5 py-1 text-[12px] font-medium transition-colors duration-120 hover:bg-destructive/15"
           >
             Try again
           </button>

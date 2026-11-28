@@ -618,7 +618,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
       <div className={`flex items-center justify-between px-3 h-12 sm:h-10 bg-muted/30 border-b border-border shrink-0 select-none ${isPhone ? '' : 'rounded-t-lg'}`}>
         <span className="text-sm font-medium text-card-foreground truncate">
           {replaceId && (
-            <span className="mr-2 rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary align-middle">
+            <span className="mr-2 rounded bg-primary/15 px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-primary align-middle">
               Held
             </span>
           )}
@@ -628,7 +628,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
             the draft and not closing the tab to be safe. On a phone just the word — the time
             costs more than it is worth beside a truncated subject. */}
         {savedAt && (
-          <span className="ml-2 shrink-0 text-[11px] text-ink-3" aria-live="polite">
+          <span className="ml-2 shrink-0 text-[12px] text-ink-3" aria-live="polite">
             <span className="max-sm:hidden">
               Saved {new Date(savedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
             </span>
@@ -672,7 +672,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                 <div className="min-w-0 flex-1">
                   <AddressField label="To:" chips={toChips} onChipsChange={setToChips} />
                 </div>
-                <div className="flex shrink-0 items-center gap-2 py-2 text-[11.5px] text-ink-3">
+                <div className="flex shrink-0 items-center gap-2 py-2 text-[12px] text-ink-3">
                   {!showCc && (
                     <button type="button" onClick={() => setShowCc(true)} className="transition-colors duration-120 hover:text-ink-1 max-sm:min-h-[44px] max-sm:px-1">
                       Cc
@@ -696,7 +696,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                     <button
                       type="button"
                       onClick={() => setFromAlias('')}
-                      className={`inline-flex items-center px-2 py-1 rounded-full text-[11px] border transition-colors max-sm:min-h-[44px] max-sm:px-3 max-sm:text-[12px] ${
+                      className={`inline-flex items-center px-2 py-1 rounded-full text-[12px] border transition-colors max-sm:min-h-[44px] max-sm:px-3 max-sm:text-[12px] ${
                         fromAlias === ''
                           ? 'bg-primary/15 border-primary/40 text-primary'
                           : 'border-border/70 text-muted-foreground hover:border-border'
@@ -709,7 +709,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                         key={a.local}
                         type="button"
                         onClick={() => setFromAlias(a.local)}
-                        className={`inline-flex items-center px-2 py-1 rounded-full text-[11px] border transition-colors max-sm:min-h-[44px] max-sm:px-3 max-sm:text-[12px] ${
+                        className={`inline-flex items-center px-2 py-1 rounded-full text-[12px] border transition-colors max-sm:min-h-[44px] max-sm:px-3 max-sm:text-[12px] ${
                           fromAlias === a.local
                             ? 'bg-primary/15 border-primary/40 text-primary'
                             : 'border-border/70 text-muted-foreground hover:border-border'
@@ -818,7 +818,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
               )}
               {sealExternal && offServerRecipients.length > 0 && (
                 <>
-                  <span className={`text-[11px] ${keyCoverage(offServerRecipients).canEncrypt ? 'text-primary' : 'text-destructive'}`}>
+                  <span className={`text-[12px] ${keyCoverage(offServerRecipients).canEncrypt ? 'text-primary' : 'text-destructive'}`}>
                     {keyCoverage(offServerRecipients).canEncrypt
                       ? `${offServerRecipients.length === 1 ? 'body stays here' : 'bodies stay here'} for ${offServerRecipients.length} recipient${offServerRecipients.length === 1 ? '' : 's'} elsewhere`
                       : `needs their OpenPGP key: ${keyCoverage(offServerRecipients).missing.join(', ')}`}
@@ -829,14 +829,14 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                         type="button"
                         onClick={findMissingKeys}
                         disabled={finding}
-                        className="text-[11px] underline underline-offset-2 text-primary/90 disabled:opacity-50"
+                        className="text-[12px] underline underline-offset-2 text-primary/90 disabled:opacity-50"
                       >
                         {finding ? 'looking up…' : 'find key'}
                       </button>
                       <button
                         type="button"
                         onClick={() => { setKeyPasteOpen((v) => !v); setKeyPasteNote('') }}
-                        className="text-[11px] underline underline-offset-2 text-foreground/50"
+                        className="text-[12px] underline underline-offset-2 text-foreground/50"
                       >
                         paste a key by hand
                       </button>
@@ -845,7 +845,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                 </>
               )}
               {sealExternal && offServerRecipients.length > 0 && (
-                <span className="flex items-center gap-1 text-[11px]">
+                <span className="flex items-center gap-1 text-[12px]">
                   <span className="text-foreground/40">lock with</span>
                   <button
                     type="button"
@@ -867,7 +867,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                 </span>
               )}
               {sealExternal && sealMode === 'key' && attachments.length > 0 && (
-                <span className="flex items-center gap-1 text-[11px] text-warn">
+                <span className="flex items-center gap-1 text-[12px] text-warn">
                   attachments need
                   <button
                     type="button"
@@ -888,7 +888,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                     autoComplete="off"
                     className="flex-1 min-w-[8rem] bg-transparent border-b border-border/70 outline-none py-1 text-xs"
                   />
-                  <span className={`text-[11px] ${coverage.canEncrypt ? 'text-primary' : 'text-destructive'}`}>
+                  <span className={`text-[12px] ${coverage.canEncrypt ? 'text-primary' : 'text-destructive'}`}>
                     {coverage.canEncrypt
                       ? `encrypting to ${recipients.length} ${recipients.length === 1 ? 'recipient' : 'recipients'}`
                       : coverage.missing.length
@@ -900,7 +900,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                       type="button"
                       onClick={findMissingKeys}
                       disabled={finding}
-                      className="text-[11px] underline underline-offset-2 text-primary/90 disabled:opacity-50"
+                      className="text-[12px] underline underline-offset-2 text-primary/90 disabled:opacity-50"
                     >
                       {finding ? 'looking up…' : 'find key'}
                     </button>
@@ -909,13 +909,13 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                     <button
                       type="button"
                       onClick={() => { setKeyPasteOpen((v) => !v); setKeyPasteNote('') }}
-                      className="text-[11px] underline underline-offset-2 text-foreground/50"
+                      className="text-[12px] underline underline-offset-2 text-foreground/50"
                     >
                       paste a key by hand
                     </button>
                   )}
                   {attachments.length > 0 && (
-                    <span className="text-[11px] text-foreground/45">
+                    <span className="text-[12px] text-foreground/45">
                       {attachments.length} file{attachments.length === 1 ? '' : 's'} encrypted separately
                     </span>
                   )}
@@ -923,7 +923,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
               )}
             </div>
             {sealExternal && sealMode === 'phrase' && offServerRecipients.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-border/60 text-[11px]">
+              <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-border/60 text-[12px]">
                 <span className="text-foreground/50">Send this to them another way:</span>
                 <code className="px-2 py-1 rounded bg-muted text-foreground font-mono text-[12px] select-all">{sealPhrase}</code>
                 <button
@@ -948,7 +948,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
             {Object.keys(keySuggestions).length > 0 && (
               <div className="px-3 py-2 border-b border-border/60 space-y-1">
                 {Object.entries(keySuggestions).map(([address]) => (
-                  <div key={address} className="flex items-center gap-2 text-[11px]">
+                  <div key={address} className="flex items-center gap-2 text-[12px]">
                     <span className="text-foreground/60 min-w-0 truncate">
                       {address}: published key found
                     </span>
@@ -968,7 +968,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                     </button>
                   </div>
                 ))}
-                <p className="text-[10px] text-foreground/45">
+                <p className="text-[12px] text-foreground/45">
                   Published keys can be out of date. If this person writes to you, their real key replaces this one
                   automatically.
                 </p>
@@ -981,36 +981,36 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                   onChange={(e) => setKeyPaste(e.target.value)}
                   rows={4}
                   placeholder="Only if this person sent you their public key directly (BEGIN PGP PUBLIC KEY BLOCK)"
-                  className="w-full bg-transparent border border-border/70 rounded px-2 py-1 text-[11px] font-mono resize-y outline-none"
+                  className="w-full bg-transparent border border-border/70 rounded px-2 py-1 text-[12px] font-mono resize-y outline-none"
                 />
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={savePastedKey}
                     disabled={keyPasteBusy || !keyPaste.trim()}
-                    className="text-[11px] px-2 py-1 rounded bg-primary/15 text-primary disabled:opacity-50"
+                    className="text-[12px] px-2 py-1 rounded bg-primary/15 text-primary disabled:opacity-50"
                   >
                     {keyPasteBusy ? 'saving…' : 'Save key'}
                   </button>
                   <button
                     type="button"
                     onClick={() => { setKeyPasteOpen(false); setKeyPaste(''); setKeyPasteNote('') }}
-                    className="text-[11px] text-foreground/50"
+                    className="text-[12px] text-foreground/50"
                   >
                     cancel
                   </button>
-                  <span className="text-[11px] text-foreground/60">{keyPasteNote}</span>
+                  <span className="text-[12px] text-foreground/60">{keyPasteNote}</span>
                 </div>
               </div>
             )}
             {keyPasteNote && !keyPasteOpen && (
-              <p className="px-3 py-1 text-[11px] text-primary/80 border-b border-border/60">{keyPasteNote}</p>
+              <p className="px-3 py-1 text-[12px] text-primary/80 border-b border-border/60">{keyPasteNote}</p>
             )}
             {pgpOn && found && (
-              <p className="px-3 py-1 text-[11px] text-foreground/60 border-b border-border/60">{found}</p>
+              <p className="px-3 py-1 text-[12px] text-foreground/60 border-b border-border/60">{found}</p>
             )}
             {pgpError && (
-              <p className="px-3 py-1 text-[11px] text-destructive border-b border-border/60">{pgpError}</p>
+              <p className="px-3 py-1 text-[12px] text-destructive border-b border-border/60">{pgpError}</p>
             )}
             <TiptapEditor
               value={body}
@@ -1038,7 +1038,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
           <div className="shrink-0 border-t border-border bg-card" style={isPhone ? { paddingBottom: 'env(safe-area-inset-bottom)' } : undefined}>
             {encryptionLine && (
               <p
-                className={`px-3 pt-2 text-[11px] leading-snug ${
+                className={`px-3 pt-2 text-[12px] leading-snug ${
                   encryptionLine.tone === 'good' ? 'text-ok' : 'text-warn'
                 }`}
               >
@@ -1166,7 +1166,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                   </button>
                   {whenOpen && (
                     <div className="absolute bottom-full right-0 z-20 mb-2 w-64 rounded-lg border border-border bg-popover p-2 shadow-lg max-sm:fixed max-sm:inset-x-2 max-sm:bottom-[5.5rem] max-sm:mb-0 max-sm:w-auto">
-                      <p className="px-1 pb-1 text-[11px] text-foreground/55">Deletes</p>
+                      <p className="px-1 pb-1 text-[12px] text-foreground/55">Deletes</p>
                       <select
                         value={vanish}
                         onChange={(e) => setVanish(e.target.value)}
@@ -1180,16 +1180,16 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                         <option value="86400">In 1 day</option>
                         <option value="604800">In 7 days</option>
                       </select>
-                      <p className="mt-1 px-1 text-[10px] leading-tight text-foreground/45">
+                      <p className="mt-1 px-1 text-[12px] leading-tight text-foreground/45">
                         The recipient's copy is deleted by this server; another provider keeps its own.
                       </p>
                       {vanish !== 'off' && offServerRecipients.length > 0 && (
-                        <p className="mt-1 px-1 text-[10px] leading-tight text-warn" title={offServerRecipients.join(', ')}>
+                        <p className="mt-1 px-1 text-[12px] leading-tight text-warn" title={offServerRecipients.join(', ')}>
                           {offServerRecipients.length} recipient{offServerRecipients.length === 1 ? ' is' : 's are'} elsewhere — {sealExternal ? 'sealed link, body stays here' : 'nothing to delete there'}
                         </p>
                       )}
 
-                      <p className="mt-2 px-1 pb-1 text-[11px] text-foreground/55">Hold until…</p>
+                      <p className="mt-2 px-1 pb-1 text-[12px] text-foreground/55">Hold until…</p>
                       {whenPresets().map(([label, when]) => (
                         <button
                           key={label}
@@ -1263,7 +1263,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
             </div>
 
             {vanish !== 'off' && offServerRecipients.length > 0 && (
-              <p className="px-3 pb-2 text-[10px] text-warn md:hidden">
+              <p className="px-3 pb-2 text-[12px] text-warn md:hidden">
                 Disappearing applies on this server only — {offServerRecipients.length} recipient
                 {offServerRecipients.length === 1 ? ' is' : 's are'} elsewhere and will keep their copy.
               </p>

@@ -160,13 +160,13 @@ export default function RecoveryKeySetup({ privateKey, username, onDone }) {
         ) : (
           <button
             onClick={() => setConfirmSkip(true)}
-            className="mt-3 w-full text-center text-[11px] text-foreground/35 hover:text-foreground/60"
+            className="mt-3 w-full text-center text-[12px] text-foreground/35 hover:text-foreground/60"
           >
             Skip — I accept losing my mail if I forget my password
           </button>
         )}
 
-        <p className="mt-3 flex items-center gap-1.5 text-[11px] text-foreground/35">
+        <p className="mt-3 flex items-center gap-1.5 text-[12px] text-foreground/35">
           <ShieldCheck className="w-3 h-3" /> Stored encrypted. The server cannot open it.
         </p>
       </div>

@@ -151,7 +151,9 @@
     font-weight: 500;
   }
   .label {
-    font-size: 11px;
+    /* 12px is the floor: 11px uppercase letterspaced labels were the last text under the minimum, and
+       they are read at a glance (TODAY, MAILBOXES), which is exactly where small type costs most. */
+    font-size: 12px;
     font-weight: 550;
     letter-spacing: 0.08em;
     text-transform: uppercase;

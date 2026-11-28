@@ -1265,7 +1265,7 @@ const AuthorizedLayout = () => {
                     type="button"
                     onClick={() => chooseMailbox('')}
                     aria-pressed={!selectedMailbox}
-                    className={`rounded-full px-2.5 py-1 text-[11px] ${selectedMailbox ? 'text-ink-3' : 'bg-primary/15 font-medium text-primary'}`}
+                    className={`rounded-full px-2.5 py-1 text-[12px] ${selectedMailbox ? 'text-ink-3' : 'bg-primary/15 font-medium text-primary'}`}
                   >
                     All mail
                   </button>
@@ -1277,13 +1277,13 @@ const AuthorizedLayout = () => {
                       onClick={() => chooseMailbox(box.name)}
                       aria-pressed={selectedMailbox === box.name}
                       title={(box.addresses ?? []).join(', ')}
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] ${selectedMailbox === box.name ? 'bg-primary/15 font-medium text-primary' : 'text-ink-3'}`}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] ${selectedMailbox === box.name ? 'bg-primary/15 font-medium text-primary' : 'text-ink-3'}`}
                     >
                       {box.name}
                       {(() => {
                         const v = counts?.views?.find((x) => x.name === box.name)
                         return v?.unread > 0 ? (
-                          <span className="mono text-[10.5px] text-ink-3">{v.unread}</span>
+                          <span className="mono text-[12px] text-ink-3">{v.unread}</span>
                         ) : null
                       })()}
                     </button>

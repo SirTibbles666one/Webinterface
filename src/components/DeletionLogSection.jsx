@@ -154,7 +154,7 @@ export default function DeletionLogSection() {
               {state.count} deletion{state.count === 1 ? '' : 's'} recorded; every entry and the
               signature over the newest one check out, here in this browser.
             </p>
-            <p className="text-[11.5px] text-ink-3">
+            <p className="text-[12px] text-ink-3">
               This browser remembers where the record ended. A shorter one, or a different ending at
               the same length, shows up as a warning — on this device. On a device that has never
               seen this mailbox, there is nothing to compare against.
@@ -185,7 +185,7 @@ export default function DeletionLogSection() {
       {entries.length > 0 && state.phase !== 'error' && (
         <ul className="mt-1 space-y-1">
           {entries.slice(0, 6).map((entry) => (
-            <li key={`${entry.seq}-${entry.hash.slice(0, 8)}`} className="flex items-baseline justify-between gap-3 text-[11.5px] text-ink-3">
+            <li key={`${entry.seq}-${entry.hash.slice(0, 8)}`} className="flex items-baseline justify-between gap-3 text-[12px] text-ink-3">
               <span className="truncate">
                 <span className="tabular-nums text-ink-3">#{entry.seq}</span> · {reason(entry)}
               </span>

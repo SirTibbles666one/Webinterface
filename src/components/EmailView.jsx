@@ -531,7 +531,7 @@ const EmailView = ({
                   <p className="truncate text-[13.5px] font-semibold text-ink-1" title={email.from?.name || email.from?.email || ''}>
                     {email.from?.name || email.from?.email || '(unknown sender)'}
                   </p>
-                  <span className="mono shrink-0 text-[11.5px] text-ink-3">
+                  <span className="mono shrink-0 text-[12px] text-ink-3">
                     {formatEmailDate(email.date)}
                   </span>
                 </div>
@@ -543,7 +543,7 @@ const EmailView = ({
                         ? () => onComposeTo(email.from.email)
                         : undefined
                     }
-                    className={`mono truncate text-[11.5px] text-ink-3 ${
+                    className={`mono truncate text-[12px] text-ink-3 ${
                       email.from.email !== myEmail && onComposeTo
                         ? 'cursor-pointer transition-colors duration-120 hover:text-primary'
                         : ''
@@ -593,7 +593,7 @@ const EmailView = ({
                       </span>
                       {n.mode === 'passphrase' && <span className="text-foreground/40">· passphrase</span>}
                     </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px]">
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-[12px]">
                       <button
                         type="button"
                         onClick={() => copyText(noteUrl(n.token), 'Link')}
@@ -623,7 +623,7 @@ const EmailView = ({
                     </div>
                   </div>
                 ))}
-                {sealedMsg && <p className="text-[11px] text-foreground/60">{sealedMsg}</p>}
+                {sealedMsg && <p className="text-[12px] text-foreground/60">{sealedMsg}</p>}
               </div>
             )}
             {email.sigState === 'invalid' ? (

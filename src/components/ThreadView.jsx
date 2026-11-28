@@ -63,7 +63,7 @@ export function ThreadView({ cards, label, count, onBack, renderMessage, message
               {index === firstUnread && (
                 <li
                   aria-label="Unread messages start here"
-                  className="flex items-center gap-2 px-1 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-wide text-primary"
+                  className="flex items-center gap-2 px-1 pt-2 pb-0.5 text-[12px] font-semibold uppercase tracking-wide text-primary"
                 >
                   <span>New</span>
                   <span className="h-px flex-1 bg-primary/30" />
@@ -97,7 +97,7 @@ export function ThreadView({ cards, label, count, onBack, renderMessage, message
                     {card.attachments > 0 && (
                       <span className="flex items-center gap-0.5" title={`${card.attachments} attachment${card.attachments === 1 ? '' : 's'}`}>
                         <Paperclip className="size-3.5" aria-hidden="true" />
-                        <span className="mono text-[11px]">{card.attachments}</span>
+                        <span className="mono text-[12px]">{card.attachments}</span>
                         <span className="sr-only">{card.attachments} attachments</span>
                       </span>
                     )}

@@ -242,7 +242,7 @@ export default function RecoverAccount() {
         )}
 
         {step !== 'done' && (
-          <p className="mt-6 text-[11.5px] leading-relaxed text-ink-3">
+          <p className="mt-6 text-[12px] leading-relaxed text-ink-3">
             No recovery key? <Link to="/login" className="text-ink-2 underline underline-offset-2">Back to sign in</Link>
             {' '}— a password reset restores access to the account, but not to mail encrypted with the
             key you lost.

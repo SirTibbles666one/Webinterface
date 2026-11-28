@@ -473,7 +473,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
               >
                 <Icon className="size-3.5" />
                 {label}
-                {count > 0 && <span className="mono text-[11px] text-ink-3">{count}</span>}
+                {count > 0 && <span className="mono text-[12px] text-ink-3">{count}</span>}
               </button>
             )
           })}
@@ -512,7 +512,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                 placeholder="Search name or address"
                 className="w-full bg-transparent text-[12.5px] text-ink-1 placeholder:text-ink-3 focus:outline-none max-sm:min-h-[44px]"
               />
-              <span className="mono shrink-0 text-[11px] text-ink-3">
+              <span className="mono shrink-0 text-[12px] text-ink-3">
                 {filteredUsers.length} of {users.length}
               </span>
             </div>
@@ -541,7 +541,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className="truncate text-[13.5px] font-medium text-ink-1">{user.username}</p>
-                            <p className="mono mt-0.5 truncate text-[11px] text-ink-3">
+                            <p className="mono mt-0.5 truncate text-[12px] text-ink-3">
                               {user.email ?? `${user.username}@slothlee.xyz`}
                             </p>
                           </div>
@@ -550,7 +550,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                               onClick={() => toggleStaff(user)}
                               disabled={busy === user.username}
                               aria-label={user.role === 'staff' ? 'Revoke staff' : 'Grant staff'}
-                              className={`inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border px-3 text-[11px] ${
+                              className={`inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border px-3 text-[12px] ${
                                 user.role === 'staff'
                                   ? 'border-primary/35 bg-primary/10 text-primary'
                                   : 'border-line text-ink-3'
@@ -564,7 +564,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                             onClick={() => toggleAdmin(user)}
                             disabled={self}
                             aria-label={user.is_admin ? 'Revoke admin' : 'Grant admin'}
-                            className={`inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border px-3 text-[11px] ${
+                            className={`inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border px-3 text-[12px] ${
                               user.is_admin
                                 ? 'border-primary/35 bg-primary/10 text-primary'
                                 : 'border-line text-ink-3'
@@ -574,7 +574,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                             {user.is_admin ? 'admin' : 'user'}
                           </button>
                         </div>
-                        <p className="mt-1.5 text-[11.5px] text-ink-3">
+                        <p className="mt-1.5 text-[12px] text-ink-3">
                           {user.recovery_email ?? 'No recovery address'}
                         </p>
                         <div className="mt-2 grid grid-cols-2 gap-2">
@@ -627,7 +627,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                         <tr className="border-b-0">
                           <td className={cell}>
                             <p className="truncate font-medium text-ink-1" title={user.username}>{user.username}</p>
-                            <p className="mono truncate text-[11px] text-ink-3">{user.email ?? `${user.username}@slothlee.xyz`}</p>
+                            <p className="mono truncate text-[12px] text-ink-3">{user.email ?? `${user.username}@slothlee.xyz`}</p>
                           </td>
                           <td className={`${cell} hidden sm:table-cell`}>
                             {user.recovery_email ? (
@@ -648,7 +648,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                               onClick={() => toggleAdmin(user)}
                               disabled={self}
                               title={self ? 'You cannot change your own role' : user.is_admin ? 'Revoke admin' : 'Grant admin'}
-                              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition-colors duration-120 max-sm:min-h-[30px] max-sm:px-2.5 ${
+                              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] transition-colors duration-120 max-sm:min-h-[30px] max-sm:px-2.5 ${
                                 user.is_admin
                                   ? 'border-primary/35 bg-primary/10 text-primary'
                                   : 'border-line text-ink-3 hover:border-line-strong hover:text-ink-2'
@@ -736,7 +736,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                     <li key={entry.username} className="flex flex-wrap items-center gap-3 border-b border-line/70 px-4 py-3 last:border-0">
                       <div className="min-w-0 flex-1">
                         <p className="mono text-[12.5px] text-ink-1">{entry.username}</p>
-                        <p className="text-[11px] text-ink-3">
+                        <p className="text-[12px] text-ink-3">
                           asked {when(entry.requested_at)}
                           {entry.ip ? ` · from ${entry.ip}` : ' · address unknown'}
                         </p>
@@ -780,7 +780,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                     <li key={entry.email} className="flex flex-wrap items-center gap-3 border-b border-line/70 px-4 py-3 last:border-0">
                       <div className="min-w-0 flex-1">
                         <p className="text-[12.5px] text-ink-1">{entry.email}</p>
-                        <p className="text-[11px] text-ink-3">
+                        <p className="text-[12px] text-ink-3">
                           {when(entry.requested_at)} · {inviteStatus(entry.status)}
                         </p>
                       </div>
@@ -790,7 +790,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                         </Button>
                       ) : entry.code ? (
                         <div className="flex flex-wrap items-center gap-2">
-                          <code className="mono rounded bg-secondary px-2 py-1 text-[11px] text-ink-2">
+                          <code className="mono rounded bg-secondary px-2 py-1 text-[12px] text-ink-2">
                             {entry.code.slice(0, 8)}…
                           </code>
                           <Button size="sm" variant="outline" onClick={() => copyInvite(entry)}>
@@ -801,7 +801,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                           </Button>
                         </div>
                       ) : (
-                        <span className="text-[11px] text-ink-3">code already used</span>
+                        <span className="text-[12px] text-ink-3">code already used</span>
                       )}
                     </li>
                   ))}
@@ -872,7 +872,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                     <p className="mono mt-1 text-[15px] text-ink-1">{health.junk?.accounts ?? 0}</p>
                   </div>
                 </div>
-                <p className="px-4 py-2 text-[11.5px] text-ink-3">
+                <p className="px-4 py-2 text-[12px] text-ink-3">
                   as of {new Date((health.as_of ?? 0) * 1000).toLocaleString()}
                   {health.queue_available
                     ? ` · queue as of ${new Date((health.queue.at ?? 0) * 1000).toLocaleTimeString()}`
@@ -904,7 +904,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                           {r.failures} failed
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[11.5px] text-ink-3">
+                      <p className="mt-0.5 text-[12px] text-ink-3">
                         {r.kind} · {r.messages} messages · last {new Date(r.last_seen * 1000).toLocaleDateString()}
                       </p>
                     </li>
@@ -974,7 +974,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                               <span className="text-ink-3">{r.actor}</span> {r.action}
                               {r.target ? <span className="text-ink-2"> · {r.target}</span> : null}
                             </p>
-                            <span className="mono shrink-0 text-[11.5px] text-ink-3">
+                            <span className="mono shrink-0 text-[12px] text-ink-3">
                               {new Date(r.at * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
                           </div>
@@ -1051,7 +1051,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                 </div>
                 <ul className="flex flex-wrap gap-1.5 p-4">
                   {recipients.map((name) => (
-                    <li key={name} className="mono rounded-md bg-secondary px-2 py-1 text-[11.5px] text-ink-2">
+                    <li key={name} className="mono rounded-md bg-secondary px-2 py-1 text-[12px] text-ink-2">
                       {name}@slothlee.xyz
                     </li>
                   ))}
@@ -1118,7 +1118,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                   <>
                   <div className="flex items-baseline justify-between border-b border-line px-4 py-2">
                     <p className="label">Largest mailboxes</p>
-                    <p className="mono text-[10.5px] text-ink-3">
+                    <p className="mono text-[12px] text-ink-3">
                       {diskTotals.biggest.length} of {disk.length} · bar is share of total
                     </p>
                   </div>
@@ -1130,8 +1130,8 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                         <li key={row.username} className="border-b border-line/70 px-4 py-2.5 last:border-0">
                           <div className="flex items-baseline gap-3">
                             <span className="flex-1 truncate text-[12.5px] text-ink-1">{row.username}</span>
-                            <span className="mono text-[11.5px] text-ink-3">{row.email_count} messages</span>
-                            <span className="mono w-16 text-right text-[11.5px] text-ink-2">{bytes(row.disk_usage_bytes)}</span>
+                            <span className="mono text-[12px] text-ink-3">{row.email_count} messages</span>
+                            <span className="mono w-16 text-right text-[12px] text-ink-2">{bytes(row.disk_usage_bytes)}</span>
                           </div>
                           <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-line/70">
                             <div className="h-full rounded-full bg-primary/70" style={{ width: `${width}%` }} />
@@ -1211,7 +1211,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
             <div className="flex items-start justify-between">
               <div>
                 <h3 className="display text-[16px] text-ink-1">Account created</h3>
-                <p className="mono mt-0.5 text-[11.5px] text-ink-3">{created.username}@slothlee.xyz</p>
+                <p className="mono mt-0.5 text-[12px] text-ink-3">{created.username}@slothlee.xyz</p>
               </div>
               <button onClick={() => setCreated(null)} aria-label="Close" className="rounded p-1 text-ink-3 hover:text-ink-1">
                 <X className="size-4" />
@@ -1227,7 +1227,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
               {created.token || 'The server did not return a one-time password'}
             </code>
 
-            <p className="mt-2 text-[11.5px] leading-relaxed text-ink-3">
+            <p className="mt-2 text-[12px] leading-relaxed text-ink-3">
               It stops working the moment they set their own password, and the account is unusable
               without it — there is no way to show it again.
             </p>
@@ -1247,7 +1247,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
             <div className="flex items-start justify-between">
               <div>
                 <h3 className="display text-[16px] text-ink-1">Password recovery</h3>
-                <p className="mono mt-0.5 text-[11.5px] text-ink-3">{recovery.username}@slothlee.xyz</p>
+                <p className="mono mt-0.5 text-[12px] text-ink-3">{recovery.username}@slothlee.xyz</p>
               </div>
               <button onClick={() => setRecovery(null)} aria-label="Close" className="rounded p-1 text-ink-3 hover:text-ink-1">
                 <X className="size-4" />
@@ -1291,7 +1291,7 @@ Go to https://mail.slothlee.xyz/signup and paste it to create your account. It w
                     Or hand this link over yourself — it works once and expires in{' '}
                     {recovery.result.expires_in_minutes} minutes:
                   </p>
-                  <code className="mono block break-all rounded bg-field p-2 text-[11px] text-ink-2">
+                  <code className="mono block break-all rounded bg-field p-2 text-[12px] text-ink-2">
                     {`${window.location.origin}/reset?t=${recovery.result.token}`}
                   </code>
                   <Button

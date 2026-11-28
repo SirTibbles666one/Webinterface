@@ -78,7 +78,7 @@ export function EmailToolbar({
           // something was selected — which made selection reachable only by a long-press, and a touch
           // gesture is not a control a person can find. This is the entry point; the long-press stays
           // as a shortcut.
-          className="flex shrink-0 items-center gap-1.5 rounded-md py-1 pl-1 pr-1.5 text-[11.5px] text-ink-3 transition-colors duration-120 hover:bg-accent hover:text-ink-1 max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center max-sm:px-2"
+          className="flex shrink-0 items-center gap-1.5 rounded-md py-1 pl-1 pr-1.5 text-[12px] text-ink-3 transition-colors duration-120 hover:bg-accent hover:text-ink-1 max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center max-sm:px-2"
         >
           <span
             className={`flex size-4 shrink-0 items-center justify-center rounded border transition-colors duration-120 max-sm:size-5 ${
@@ -102,7 +102,7 @@ export function EmailToolbar({
               type="button"
               aria-pressed={filterMode === f.id}
               onClick={() => onFilterModeChange?.(f.id)}
-              className={`rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-120 max-sm:min-h-11 max-sm:min-w-11 max-sm:px-3 ${
+              className={`rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors duration-120 max-sm:min-h-11 max-sm:min-w-11 max-sm:px-3 ${
                 filterMode === f.id
                   ? 'bg-secondary text-ink-1'
                   : 'text-ink-3 hover:bg-accent hover:text-ink-2'
@@ -114,7 +114,7 @@ export function EmailToolbar({
         </div>
       ) : (
         <div className="flex items-center gap-1">
-          <span className="mr-1 mono whitespace-nowrap text-[11.5px] text-ink-2">{selected} selected</span>
+          <span className="mr-1 mono whitespace-nowrap text-[12px] text-ink-2">{selected} selected</span>
           <button
             type="button"
             onClick={onMarkSelectedRead}
@@ -190,7 +190,7 @@ export function EmailToolbar({
                 into four lines — "1– / 20 / of / 20" — which pushed the whole filter row taller
                 than a message row. The range steps aside on a phone; the chevrons and Load older
                 mail already say where the rest of the mail is. */}
-            <span className="mono whitespace-nowrap text-[11.5px] text-ink-3 shrink-0 max-sm:hidden">
+            <span className="mono whitespace-nowrap text-[12px] text-ink-3 shrink-0 max-sm:hidden">
               {pageStart}–{pageEnd}{hasMore ? '+' : ` of ${totalFiltered}`}
             </span>
             <div className="flex items-center">
@@ -216,7 +216,7 @@ export function EmailToolbar({
           </>
         )}
         {!showPager && totalFiltered > 0 && (
-          <span className="mono shrink-0 whitespace-nowrap text-[11.5px] text-ink-3 max-sm:hidden">
+          <span className="mono shrink-0 whitespace-nowrap text-[12px] text-ink-3 max-sm:hidden">
             {totalFiltered} {totalFiltered === 1 ? 'message' : 'messages'}
           </span>
         )}

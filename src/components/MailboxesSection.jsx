@@ -104,7 +104,7 @@ export function MailboxesSection() {
             >
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-medium text-ink-1">{row.name}</p>
-                <p className="mono mt-0.5 truncate text-[11px] text-ink-3">
+                <p className="mono mt-0.5 truncate text-[12px] text-ink-3">
                   {(row.addresses ?? []).length > 0 ? row.addresses.join(', ') : 'no addresses yet'}
                 </p>
               </div>
@@ -157,7 +157,7 @@ export function MailboxesSection() {
         />
         <div className="mt-3 space-y-1">
           {addresses.length === 0 && (
-            <p className="text-[11.5px] text-ink-3">Add an address first — your own is not enough on its own.</p>
+            <p className="text-[12px] text-ink-3">Add an address first — your own is not enough on its own.</p>
           )}
           {addresses.map((address) => {
             const elsewhere = taken.has(address)
@@ -174,7 +174,7 @@ export function MailboxesSection() {
                   className="size-4 accent-current"
                 />
                 <span className="mono truncate">{address}</span>
-                {elsewhere && <span className="ml-auto text-[11px] text-ink-4">also listed elsewhere</span>}
+                {elsewhere && <span className="ml-auto text-[12px] text-ink-4">also listed elsewhere</span>}
               </label>
             )
           })}

@@ -33,7 +33,7 @@ export default function NotFound() {
         </Link>
       </div>
 
-      <p className="mono mt-10 text-[10.5px] uppercase tracking-[0.14em] text-ink-4">
+      <p className="mono mt-10 text-[12px] uppercase tracking-[0.14em] text-ink-4">
         404 · slothlee.xyz
       </p>
     </div>

@@ -128,15 +128,15 @@ export default function DmarcSection() {
             <>
               <div className="grid grid-cols-3 gap-2">
                 <div className="rounded-lg bg-secondary/60 p-3">
-                  <p className="text-[11px] uppercase tracking-wide text-ink-3">Reports</p>
+                  <p className="text-[12px] uppercase tracking-wide text-ink-3">Reports</p>
                   <p className="mono text-[18px] text-ink-1" data-testid="dmarc-reports">{summary.reports}</p>
                 </div>
                 <div className="rounded-lg bg-secondary/60 p-3">
-                  <p className="text-[11px] uppercase tracking-wide text-ink-3">Passed</p>
+                  <p className="text-[12px] uppercase tracking-wide text-ink-3">Passed</p>
                   <p className="mono text-[18px] text-primary" data-testid="dmarc-passed">{summary.passed}</p>
                 </div>
                 <div className="rounded-lg bg-secondary/60 p-3">
-                  <p className="text-[11px] uppercase tracking-wide text-ink-3">Failed</p>
+                  <p className="text-[12px] uppercase tracking-wide text-ink-3">Failed</p>
                   <p className={`mono text-[18px] ${summary.failed ? 'text-destructive' : 'text-ink-1'}`} data-testid="dmarc-failed">{summary.failed}</p>
                 </div>
               </div>
@@ -158,7 +158,7 @@ export default function DmarcSection() {
                           </li>
                         ))}
                       </ul>
-                      <p className="mt-2 text-[11.5px] leading-relaxed text-ink-3">
+                      <p className="mt-2 text-[12px] leading-relaxed text-ink-3">
                         Someone else may be sending as you, or one of your own senders is misconfigured.
                         Your policy is reject, so receivers dropped these — this is what would otherwise be invisible.
                       </p>

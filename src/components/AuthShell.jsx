@@ -69,7 +69,7 @@ export default function AuthShell({ children, aside = true }) {
           </div>
 
           {/* ink-3, not ink-4: measured 4.23:1 at 11px in the dark theme, under the 4.5 floor. */}
-          <p className="relative mono text-[11px] text-ink-3">slothlee.xyz</p>
+          <p className="relative mono text-[12px] text-ink-3">slothlee.xyz</p>
         </aside>
       )}
 
@@ -108,7 +108,7 @@ export function PasswordInput({ id, value, onChange, placeholder = '••••
         type="button"
         onClick={() => setShown((v) => !v)}
         aria-label={shown ? 'Hide password' : 'Show password'}
-        className="pw-toggle absolute right-1.5 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-[11px] text-ink-3 transition-colors duration-120 hover:text-ink-1"
+        className="pw-toggle absolute right-1.5 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-[12px] text-ink-3 transition-colors duration-120 hover:text-ink-1"
       >
         {shown ? 'Hide' : 'Show'}
       </button>
@@ -124,7 +124,7 @@ export function Field({ label, id, hint, children }) {
         {label}
       </label>
       {children}
-      {hint && <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-3">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[12px] leading-relaxed text-ink-3">{hint}</p>}
     </div>
   )
 }

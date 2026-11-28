@@ -223,14 +223,14 @@ export function ChangePasswordModal({ isOpen, onClose }) {
                   <button
                     type="button"
                     onClick={() => { setForgot(true); setFormError('') }}
-                    className="mt-1.5 text-[11px] text-ink-3 hover:text-primary underline-offset-2 hover:underline"
+                    className="mt-1.5 text-[12px] text-ink-3 hover:text-primary underline-offset-2 hover:underline"
                   >
                     I don't know my current password
                   </button>
                 </div>
               ) : (
                 <div className="rounded-md border border-warn/40 bg-warn-surface p-2.5">
-                  <p className="text-[11px] text-warn">
+                  <p className="text-[12px] text-warn">
                     You are signed in, so you can set a new password without the old one.
                     Messages already stored stay encrypted with the old key — they will not
                     be readable after this unless you remember it. Nothing is deleted.
@@ -238,7 +238,7 @@ export function ChangePasswordModal({ isOpen, onClose }) {
                   <button
                     type="button"
                     onClick={() => setForgot(false)}
-                    className="mt-1 text-[11px] text-ink-2 hover:text-foreground underline"
+                    className="mt-1 text-[12px] text-ink-2 hover:text-foreground underline"
                   >
                     I do know it — go back
                   </button>

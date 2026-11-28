@@ -168,7 +168,7 @@ export default function SecurityKeysSection() {
                 <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-medium text-ink-1">{key.name}</p>
-                  <p className="text-[11.5px] text-ink-3">
+                  <p className="text-[12px] text-ink-3">
                     added {new Date(key.created_at * 1000).toLocaleDateString()} · {when(key.last_used_at)}
                   </p>
                 </div>

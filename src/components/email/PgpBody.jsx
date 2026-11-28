@@ -48,7 +48,7 @@ export function PgpBody({ armored, senderHint }) {
     return (
       <div className="space-y-3">
         <div
-          className={`flex items-start gap-1.5 text-[11px] rounded-md px-2.5 py-1.5 border ${
+          className={`flex items-start gap-1.5 text-[12px] rounded-md px-2.5 py-1.5 border ${
             sig === 'good'
               ? 'text-primary border-primary/30 bg-primary/10'
               : bad
@@ -115,7 +115,7 @@ export function PgpBody({ armored, senderHint }) {
         </button>
       </div>
       {error && <p className="text-xs text-destructive">{error}</p>}
-      <details className="text-[11px] text-foreground/40">
+      <details className="text-[12px] text-foreground/40">
         <summary className="cursor-pointer">Show raw message</summary>
         <pre className="mt-1 whitespace-pre-wrap break-all font-mono">{armored}</pre>
       </details>

@@ -105,7 +105,7 @@ export function PgpAttachment({ att }) {
           </button>
         </div>
       )}
-      {error && <p className="text-[11px] text-destructive">{error}</p>}
+      {error && <p className="text-[12px] text-destructive">{error}</p>}
     </div>
   )
 }

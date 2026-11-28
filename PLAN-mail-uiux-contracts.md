@@ -58,7 +58,7 @@ Status values: **pinned** (a test fails if this breaks), **holds** (true today, 
 | U5 | Cold transfer ≤ 600 KB on phone | encoded bytes (transferSize) | pinned, holds (465 KB) | P1 |
 | U6 | An empty result says why and offers a way back | search a non-matching string | pinned, holds | P8 |
 | U7 | Alias mail is visibly labelled | rendered arrow labels | pinned, holds (7 rows) | P2 |
-| U9 | Body text ≥ 12 px | computed font size | warn: 16 at 390, 22 at 1200 | P7 |
+| U9 | Body text ≥ 12 px | computed font size | pinned, holds (0 at both widths) | P7 |
 | U8 | The shell's counts come from the server | flags payload vs rendered badges | pinned, holds (Inbox 43, view 13) | P2 |
 | U10 | Selection is startable without a gesture | visible select-all control at both widths | pinned, holds (44x44 phone, 104x25 desktop) | P2 |
 | U11 | Print shows no app chrome | print media: no navs, no buttons | pinned, holds (0 and 0 at both widths) | P3 |
@@ -71,9 +71,9 @@ Status values: **pinned** (a test fails if this breaks), **holds** (true today, 
 | C7 | Reply pre-fills the alias the message arrived at | compose state | pinned by audit, unpinned by test | P3 |
 | C8 | A message over 512 KB never rides in a list | bulk payload inspection | pinned by behaviour, unpinned by test | — |
 | C9 | Every screen ships four states | state matrix inspection | gap: no such check | P8 |
-| C10 | Contrast meets AA on body and large text | computed colours | skip: needs a contrast pass design | P7 |
+| C10 | Contrast meets AA on body and large text | computed colours, both themes | measured: dark worst 7.2, light worst 5.04, 0 pairs below 4.5; harness is manual, not in the gate | P7 |
 
-Nine contracts are pinned by the gate and pass: U1, U2, U4, U5, U6, U7, U8, U10 and U11. That is the intended pattern — every wave should end by making one true thing unbreakable.
+Ten contracts are pinned by the gate and pass: U1, U2, U4, U5, U6, U7, U8, U9, U10 and U11. That is the intended pattern — every wave should end by making one true thing unbreakable.
 
 U0 is the newest: before any measurement, the gate asserts it is looking at a signed-in inbox. Without it an expired session measured the login page and reported clean numbers for the wrong screen.
 

@@ -117,7 +117,7 @@ export default function ExportSection() {
         <div className="grid gap-2 sm:grid-cols-[minmax(0,220px)_minmax(0,220px)_auto] sm:items-end">
           <div className="min-w-0">
             <div className="mb-1 flex items-center justify-between gap-2">
-              <label htmlFor="arc-pass" className="text-[11px] text-ink-3">
+              <label htmlFor="arc-pass" className="text-[12px] text-ink-3">
                 Passphrase
               </label>
               <button
@@ -140,7 +140,7 @@ export default function ExportSection() {
             />
           </div>
           <div className="min-w-0">
-            <label htmlFor="arc-pass2" className="mb-1 block text-[11px] text-ink-3">
+            <label htmlFor="arc-pass2" className="mb-1 block text-[12px] text-ink-3">
               Repeat it
             </label>
             <Input
@@ -157,14 +157,14 @@ export default function ExportSection() {
             {busy === 'sealed' ? 'Sealing…' : 'Download .slotharc'}
           </Button>
         </div>
-        <p className="text-[11px] text-ink-3">
+        <p className="text-[12px] text-ink-3">
           There is no recovery for this passphrase. Losing it loses the archive.
         </p>
       </form>
 
       <div className="mt-4 border-t border-line pt-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex max-w-[52ch] items-start gap-1.5 text-[11.5px] leading-relaxed text-ink-3">
+          <p className="flex max-w-[52ch] items-start gap-1.5 text-[12px] leading-relaxed text-ink-3">
             <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-sand" />
             Need a file any mail client can open? A plain .mbox writes every message to disk
             unencrypted — fine for importing into Thunderbird, wrong for a backup.

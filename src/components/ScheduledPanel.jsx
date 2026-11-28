@@ -93,14 +93,14 @@ export function ScheduledPanel({ onCount, onEdit, editableIds, onItems, onCancel
 
   return (
     <div className="border-b border-border/60 bg-foreground/[0.02] px-3 py-2">
-      <div className="flex items-center gap-1.5 text-[11px] font-medium text-foreground/70">
+      <div className="flex items-center gap-1.5 text-[12px] font-medium text-foreground/70">
         <Clock className="w-3.5 h-3.5" />
         Waiting to go out
         <span className="text-foreground/45">· {live.length}</span>
       </div>
       <ul className="mt-1 space-y-1">
         {live.map((item) => (
-          <li key={item.id} className="flex items-center gap-2 text-[11px]">
+          <li key={item.id} className="flex items-center gap-2 text-[12px]">
             {item.status === 'failed' ? (
               <AlertCircle className="w-3.5 h-3.5 shrink-0 text-destructive" />
             ) : (
@@ -145,7 +145,7 @@ export function ScheduledPanel({ onCount, onEdit, editableIds, onItems, onCancel
           </li>
         ))}
       </ul>
-      {error && <p className="mt-1 text-[11px] text-destructive">{error}</p>}
+      {error && <p className="mt-1 text-[12px] text-destructive">{error}</p>}
     </div>
   )
 }

@@ -100,14 +100,14 @@ export default function TwoFactorSection() {
           ? <ShieldCheck className="w-4 h-4 text-ok" />
           : <ShieldAlert className="w-4 h-4 text-warn" />}
         <span className="flex-1 text-[12px] text-ink-3">Second factor</span>
-        <span className={`text-[11px] ${on ? 'text-ok' : 'text-ink-3'}`}>
+        <span className={`text-[12px] ${on ? 'text-ok' : 'text-ink-3'}`}>
           {on ? 'on' : 'off'}
         </span>
       </div>
 
       {phase === 'idle' && (
         <>
-          <p className="mt-1 text-[11px] text-ink-2">
+          <p className="mt-1 text-[12px] text-ink-2">
             {on
               ? `On since ${new Date(status.enabled_at * 1000).toLocaleDateString()}. ${status.recovery_codes_remaining} recovery code${status.recovery_codes_remaining === 1 ? '' : 's'} left.`
               : 'A code from an authenticator app is required in addition to your password. Your password still decrypts your mail — this only guards sign-in.'}
@@ -115,12 +115,12 @@ export default function TwoFactorSection() {
           <div className="mt-2 flex gap-2">
             {on ? (
               <button type="button" onClick={() => { setPhase('disabling'); setCode(''); setError('') }}
-                className="rounded-md border border-line px-2 py-1 text-[11px] hover:bg-foreground/5">
+                className="rounded-md border border-line px-2 py-1 text-[12px] hover:bg-foreground/5">
                 Turn off
               </button>
             ) : (
               <button type="button" onClick={start} disabled={busy}
-                className="rounded-md bg-primary px-2 py-1 text-[11px] text-primary-foreground disabled:opacity-50">
+                className="rounded-md bg-primary px-2 py-1 text-[12px] text-primary-foreground disabled:opacity-50">
                 {busy ? 'Starting…' : 'Set up two-factor'}
               </button>
             )}
@@ -130,7 +130,7 @@ export default function TwoFactorSection() {
 
       {phase === 'enrolling' && (
         <form onSubmit={confirm} className="mt-2 space-y-2">
-          <p className="text-[11px] text-ink-2">
+          <p className="text-[12px] text-ink-2">
             Add this key to your authenticator app, then enter the six-digit code it shows.
           </p>
           <div className="flex items-center gap-2">
@@ -142,7 +142,7 @@ export default function TwoFactorSection() {
             </button>
           </div>
           <button type="button" onClick={() => copy(otpauth, 'uri')}
-            className="text-[10px] text-primary hover:underline">
+            className="text-[12px] text-primary hover:underline">
             {copied === 'uri' ? 'Link copied' : 'Copy otpauth:// link for a desktop app'}
           </button>
           <input
@@ -153,18 +153,18 @@ export default function TwoFactorSection() {
           />
           <div className="flex gap-2">
             <button type="submit" disabled={busy || code.length !== 6}
-              className="rounded-md bg-primary px-2 py-1 text-[11px] text-primary-foreground disabled:opacity-50">
+              className="rounded-md bg-primary px-2 py-1 text-[12px] text-primary-foreground disabled:opacity-50">
               {busy ? 'Checking…' : 'Turn on'}
             </button>
             <button type="button" onClick={() => { setPhase('idle'); setCode(''); setError('') }}
-              className="rounded-md border border-line px-2 py-1 text-[11px]">Cancel</button>
+              className="rounded-md border border-line px-2 py-1 text-[12px]">Cancel</button>
           </div>
         </form>
       )}
 
       {phase === 'codes' && (
         <div className="mt-2 space-y-2">
-          <p className="text-[11px] text-warn">
+          <p className="text-[12px] text-warn">
             Save these now — they are shown once and each works a single time if you lose your phone.
           </p>
           <div data-testid="recovery-codes" className="grid grid-cols-2 gap-1 rounded bg-foreground/5 p-2 text-[12px] font-mono">
@@ -172,19 +172,19 @@ export default function TwoFactorSection() {
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={() => copy(codes.join('\n'), 'codes')}
-              className="rounded-md border border-line px-2 py-1 text-[11px]">
+              className="rounded-md border border-line px-2 py-1 text-[12px]">
               {copied === 'codes' ? 'Copied' : 'Copy all'}
             </button>
-            <button type="button" onClick={download} className="rounded-md border border-line px-2 py-1 text-[11px]">Download</button>
+            <button type="button" onClick={download} className="rounded-md border border-line px-2 py-1 text-[12px]">Download</button>
             <button type="button" onClick={() => { setPhase('idle'); setCodes([]) }}
-              className="rounded-md bg-primary px-2 py-1 text-[11px] text-primary-foreground">I have saved them</button>
+              className="rounded-md bg-primary px-2 py-1 text-[12px] text-primary-foreground">I have saved them</button>
           </div>
         </div>
       )}
 
       {phase === 'disabling' && (
         <form onSubmit={disable} className="mt-2 space-y-2">
-          <p className="text-[11px] text-ink-2">
+          <p className="text-[12px] text-ink-2">
             Enter a current code, or one of your recovery codes, to turn two-factor off.
           </p>
           <input
@@ -195,16 +195,16 @@ export default function TwoFactorSection() {
           />
           <div className="flex gap-2">
             <button type="submit" disabled={busy || !code}
-              className="rounded-md bg-destructive px-2 py-1 text-[11px] text-destructive-foreground disabled:opacity-50">
+              className="rounded-md bg-destructive px-2 py-1 text-[12px] text-destructive-foreground disabled:opacity-50">
               {busy ? 'Checking…' : 'Turn off two-factor'}
             </button>
             <button type="button" onClick={() => { setPhase('idle'); setCode(''); setError('') }}
-              className="rounded-md border border-line px-2 py-1 text-[11px]">Cancel</button>
+              className="rounded-md border border-line px-2 py-1 text-[12px]">Cancel</button>
           </div>
         </form>
       )}
 
-      {error && <p data-testid="two-factor-error" className="mt-1 text-[11px] text-destructive">{error}</p>}
+      {error && <p data-testid="two-factor-error" className="mt-1 text-[12px] text-destructive">{error}</p>}
     </div>
   )
 }

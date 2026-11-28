@@ -32,7 +32,7 @@ export function SenderAvatar({ from, variant = 'list', isSelected = false }) {
     [from],
   )
   const isLarge = variant === 'view'
-  const box = isLarge ? 'size-11 rounded-xl text-[15px]' : 'size-8 rounded-lg text-[11.5px]'
+  const box = isLarge ? 'size-11 rounded-xl text-[15px]' : 'size-8 rounded-lg text-[12px]'
 
   // Two tint strengths: resting is quiet ink on a dark wash of its own hue;
   // selected lifts the hue so the row reads as open without a green block.

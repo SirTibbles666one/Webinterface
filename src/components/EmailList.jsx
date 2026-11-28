@@ -331,11 +331,11 @@ const EmailList = ({
                               ? participants
                               : thread.participants[0] || 'Unknown sender'}
                           </span>
-                          <span className="mono flex shrink-0 items-center gap-0.5 self-center rounded bg-secondary pl-1.5 pr-0.5 text-[10.5px] text-ink-2">
+                          <span className="mono flex shrink-0 items-center gap-0.5 self-center rounded bg-secondary pl-1.5 pr-0.5 text-[12px] text-ink-2">
                             {thread.count}
                             {open ? <ChevronDown className="size-3" aria-hidden="true" /> : <ChevronRight className="size-3" aria-hidden="true" />}
                           </span>
-                          <span className="mono ml-auto shrink-0 pl-2 text-[11.5px] text-ink-3">
+                          <span className="mono ml-auto shrink-0 pl-2 text-[12px] text-ink-3">
                             {rowTime(latest.date)}
                           </span>
                         </span>
@@ -345,7 +345,7 @@ const EmailList = ({
                               and "my alias mail is here, unlabelled" read the same on screen. */}
                           {latest.alias ? (
                             <span
-                              className="mono mr-1.5 rounded bg-secondary px-1.5 py-0.5 text-[10.5px] text-ink-2 align-middle"
+                              className="mono mr-1.5 rounded bg-secondary px-1.5 py-0.5 text-[12px] text-ink-2 align-middle"
                               title={`Arrived at ${latest.alias}@slothlee.xyz`}
                             >
                               → {latest.alias}

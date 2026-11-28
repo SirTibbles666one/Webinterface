@@ -115,7 +115,7 @@ export default function PostQuantumSection() {
               </span>
             ) : null}
           </p>
-          <p className="mt-0.5 max-w-[62ch] text-[11.5px] leading-relaxed text-ink-3">
+          <p className="mt-0.5 max-w-[62ch] text-[12px] leading-relaxed text-ink-3">
             {on
               ? 'New mail is sealed with an RSA key and a post-quantum key together: opening it needs both, so breaking one leaves the message closed. Mail stored before you switched is sealed with RSA alone — that can be fixed message by message, in this browser.'
               : 'Mail is sealed with RSA only. RSA is the part a quantum computer breaks, and stored mail is exactly what gets harvested today to read later. Turning this on adds a post-quantum half to every new message.'}
@@ -169,7 +169,7 @@ export default function PostQuantumSection() {
           )}
 
           {!resealing && migration.pending > 0 && (
-            <p className="mt-1.5 text-[11px] leading-relaxed text-ink-3">
+            <p className="mt-1.5 text-[12px] leading-relaxed text-ink-3">
               Each message is opened and sealed again in this browser, twenty at a time — the plaintext
               never leaves it. Stopping is safe: it resumes from whatever is still sealed the old way.
             </p>
@@ -177,7 +177,7 @@ export default function PostQuantumSection() {
 
           {outcome && !resealing && (
             <div className="mt-2 space-y-1.5">
-              <p className={`text-[11.5px] ${outcome.error || outcome.failed?.length ? 'text-sand' : 'text-ink-2'}`}>
+              <p className={`text-[12px] ${outcome.error || outcome.failed?.length ? 'text-sand' : 'text-ink-2'}`}>
                 {outcome.error
                   ? `Stopped: ${outcome.error}`
                   : `${outcome.resealed} re-sealed${outcome.failed?.length ? `, ${outcome.failed.length} could not be opened and were left as they were` : ''}.`}
@@ -185,14 +185,14 @@ export default function PostQuantumSection() {
               {outcome.failed?.length > 0 && (
                 <ul className="space-y-1 rounded-lg bg-secondary/60 p-2.5" data-testid="pq-failed-list">
                   {outcome.failed.slice(0, 5).map((f) => (
-                    <li key={String(f.uid)} className="mono text-[11px] leading-relaxed text-ink-2">
+                    <li key={String(f.uid)} className="mono text-[12px] leading-relaxed text-ink-2">
                       message …{String(f.uid).slice(-8)} — {f.reason}
                     </li>
                   ))}
                   {outcome.failed.length > 5 && (
-                    <li className="mono text-[11px] text-ink-3">and {outcome.failed.length - 5} more</li>
+                    <li className="mono text-[12px] text-ink-3">and {outcome.failed.length - 5} more</li>
                   )}
-                  <li className="text-[11px] leading-relaxed text-ink-3">
+                  <li className="text-[12px] leading-relaxed text-ink-3">
                     A message like this was sealed to a key this account no longer holds — usually one
                     from before a key was replaced. Re-sealing it would destroy it, so it is left alone.
                     A key backup file made before the change can still open it.
@@ -224,11 +224,11 @@ export default function PostQuantumSection() {
               {busy ? 'Creating…' : 'Turn on'}
             </Button>
           </div>
-          <p className="text-[11px] text-ink-3">
+          <p className="text-[12px] text-ink-3">
             The key is wrapped with your password in this browser before it is stored. The server
             never sees the password or the unwrapped key.
           </p>
-          {error && <p className="text-[11.5px] text-destructive">{error}</p>}
+          {error && <p className="text-[12px] text-destructive">{error}</p>}
         </form>
       )}
     </div>
