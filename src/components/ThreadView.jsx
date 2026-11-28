@@ -75,6 +75,9 @@ export function ThreadView({ cards, label, count, onBack, renderMessage, message
                     type="button"
                     onClick={() => toggle(card.uid)}
                     aria-expanded={isOpen}
+                    // aria-expanded says the state; without a name a screen reader announces "button,
+                    // expanded" and nothing else, so the sender is the name and the verb is the state.
+                    aria-label={`${isOpen ? 'Collapse' : 'Expand'} message from ${card.sender || 'unknown sender'}`}
                     className="flex min-w-0 flex-1 items-center gap-2 text-left transition-colors duration-120 active:bg-accent/60"
                   >
                   <span className="flex min-w-0 flex-1 flex-col">
