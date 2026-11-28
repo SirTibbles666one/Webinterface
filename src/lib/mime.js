@@ -1,7 +1,11 @@
 import { toBase64, utf8ToBase64 } from '@/lib/bytes'
 export { utf8ToBase64 }
 
-export const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024
+// 18 MB, not 25: encrypted attachments are base64 on the wire, which grows them by a third. A 24 MB
+// file becomes ~32 MB and the server refuses the message after all the work of encrypting it. The
+// per-file cap also must not exceed the total — 25 per file against a 24 total made every large file
+// fail with the wrong explanation.
+export const MAX_ATTACHMENT_BYTES = 18 * 1024 * 1024
 
 // Measured, not assumed. A 10 MB file left the browser as a 36,490,000-byte request: the bytes are
 // base64'd into the MIME, base64'd again inside the JSON envelope, and sealed once per recipient.
@@ -18,7 +22,7 @@ export function wireBytesFor(plainBytes) {
 }
 
 /** The most attachments one message can carry, chosen to stay clear of the request cap. */
-export const MAX_TOTAL_ATTACHMENT_BYTES = 24 * 1024 * 1024
+export const MAX_TOTAL_ATTACHMENT_BYTES = 18 * 1024 * 1024
 
 
 
