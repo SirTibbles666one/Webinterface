@@ -5,7 +5,7 @@ import { Modal, ModalHeader, ModalContent, ModalFooter } from '@/components/ui/M
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { decryptPrivateKey, hashPassword } from '@/crypto'
-import api from '@/api'
+import api, { userStartNewKey } from '@/api'
 import { keySession } from '@/keySession'
 import { storage } from '@/storage'
 import { ensureStoredKey } from '@/lib/keyRecovery'
@@ -22,6 +22,24 @@ export function UnlockModal({ isOpen, onUnlocked, onDismiss = null }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [keyProblem, setKeyProblem] = useState(false)
+
+  const startNewKey = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      // Proof first: the server will not clear a mailbox key without the password being presented.
+      await userStartNewKey(await hashPassword(password))
+      storage.clear?.()
+      keySession.clear?.()
+      // A full navigation on purpose: the key material this tab held is being thrown away, so a clean
+      // load is the state we want, and the component stays renderable without a router in tests.
+      window.location.assign('/login')
+    } catch (err) {
+      setError(err?.response?.data?.error || 'Could not start a new key — sign in again and try once more.')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const unlock = async () => {
     setError('')
@@ -100,9 +118,17 @@ export function UnlockModal({ isOpen, onUnlocked, onDismiss = null }) {
         />
         {error && <p className="text-xs text-destructive">{error}</p>}
         {keyProblem && (
-          <p className="text-xs">
-            <Link className="underline" to="/recover">Restore your mailbox key with your recovery key</Link>
-          </p>
+          <div className="space-y-2">
+            <p className="text-xs">
+              <Link className="underline" to="/recover">Restore your mailbox key with your recovery key</Link>
+            </p>
+            <p className="text-xs text-ink-3">
+              No recovery key? Starting a new mailbox key gets you in, but mail from before will not open.
+            </p>
+            <Button size="sm" variant="ghost" onClick={startNewKey} disabled={busy || !password} className="max-sm:min-h-[44px]">
+              Start a new mailbox key
+            </Button>
+          </div>
         )}
       </ModalContent>
       <ModalFooter>

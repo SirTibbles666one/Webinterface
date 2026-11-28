@@ -316,6 +316,16 @@ export const userSigKey = async () => {
   return response.data
 }
 
+// Start a fresh mailbox key after proving the current password. The account returns to its setup state, so
+// the next sign-in generates a new keypair. Mail sealed to the old key stays sealed — that is the trade.
+export const userStartNewKey = async (currentPasswordHash) => {
+  const token = storage.getToken()
+  const response = await api.post('/user/key/reset', { current_password: currentPasswordHash }, {
+    headers: { Authorization: 'Bearer ' + token },
+  })
+  return response.data
+}
+
 export const userSetCredentials = async (passwordHash, publicKey, encryptedPrivateKey, currentPasswordHash) => {
   const token = storage.getToken()
   const response = await api.post('/user/credentials', {
