@@ -137,6 +137,9 @@ const Login = () => {
             const sig = await publishSigningKeyAfterUnlock({
               password: passwordUsed,
               serverSalt: salt,
+              // The cached key in this tab belongs to an account; without the name it could be another
+              // person's key after a sign-out and a sign-in in the same tab.
+              username: name,
               publish: (sigKeyB64) => api.post('/user/sigkey', { sig_key: sigKeyB64 }, {
                 headers: { Authorization: `Bearer ${token}` },
               }),

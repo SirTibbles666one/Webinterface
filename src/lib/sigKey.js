@@ -42,15 +42,46 @@ export function verifyBytes(publicKey, signature, message) {
  * most people never complete. The key is generated on the device, wrapped with the
  * password that is already in hand, and published — no server involvement in generating it.
  */
-export async function ensureSigningKey({ password, serverSalt, publish, storage = globalThis.localStorage, session = globalThis.sessionStorage }) {
-  const existing = session.getItem(SESSION_KEY)
-  if (existing) return fromB64(existing)
+/**
+ * Read this tab's signing key, but only for the account that put it there.
+ *
+ * Measured 2026-11-28: the raw ML-DSA-65 secret sat in sessionStorage, unbound and never cleared, so after
+ * one person signed out and another signed in in the same tab the second account signed its mail with the
+ * first account's key — and anyone with that tab could read the key. A cached key now carries its owner;
+ * a mismatch drops it and the wrapped copy is re-unwrapped with the new account's password.
+ */
+function readSessionKey(session, username = '') {
+  const raw = session.getItem(SESSION_KEY)
+  if (!raw) return null
+  try {
+    const parsed = JSON.parse(raw)
+    if (parsed && typeof parsed.k === 'string' && parsed.u) {
+      if (username && parsed.u !== username) {
+        session.removeItem(SESSION_KEY)
+        return null
+      }
+      return fromB64(parsed.k)
+    }
+  } catch {
+    // A bare base64 value is the old, unbound format. Treat it as belonging to nobody.
+  }
+  session.removeItem(SESSION_KEY)
+  return null
+}
+
+function writeSessionKey(session, username, secretKey) {
+  session.setItem(SESSION_KEY, JSON.stringify({ u: username ?? '', k: toB64(secretKey) }))
+}
+
+export async function ensureSigningKey({ password, serverSalt, publish, username = '', storage = globalThis.localStorage, session = globalThis.sessionStorage }) {
+  const existing = readSessionKey(session, username)
+  if (existing) return existing
 
   const wrapped = storage.getItem(SIG_WRAPPED)
   const publishedKey = storage.getItem(SIG_PUB)
   if (wrapped && publishedKey) {
     const secret = await unwrapSecretBytes(wrapped, password, serverSalt)
-    session.setItem(SESSION_KEY, toB64(secret))
+    writeSessionKey(session, username, secret)
     return secret
   }
 
@@ -59,14 +90,13 @@ export async function ensureSigningKey({ password, serverSalt, publish, storage 
   await publish(toB64(publicKey))
   storage.setItem(SIG_PUB, toB64(publicKey))
   storage.setItem(SIG_WRAPPED, wrappedSecret)
-  session.setItem(SESSION_KEY, toB64(secretKey))
+  writeSessionKey(session, username, secretKey)
   return secretKey
 }
 
 /** The session's signing key, if this tab has unlocked one. */
-export function sessionSigningKey(session = globalThis.sessionStorage) {
-  const raw = session.getItem(SESSION_KEY)
-  return raw ? fromB64(raw) : null
+export function sessionSigningKey(session = globalThis.sessionStorage, username = '') {
+  return readSessionKey(session, username)
 }
 
 /**
@@ -76,9 +106,9 @@ export function sessionSigningKey(session = globalThis.sessionStorage) {
  * not open because key generation failed is worse than an unsigned one — so this reports
  * the failure through its return value and swallows nothing else.
  */
-export async function publishSigningKeyAfterUnlock({ password, serverSalt, publish, storage, session }) {
+export async function publishSigningKeyAfterUnlock({ password, serverSalt, publish, storage, session, username = '' }) {
   try {
-    await ensureSigningKey({ password, serverSalt, publish, storage, session })
+    await ensureSigningKey({ password, serverSalt, publish, storage, session, username })
     return { ok: true }
   } catch (error) {
     return { ok: false, reason: error?.message || 'signing key unavailable' }

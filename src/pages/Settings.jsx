@@ -4,6 +4,7 @@ import { ArrowLeft, LogOut } from 'lucide-react'
 import { storage } from '@/storage'
 import api, { userTwoFactorStatus, userSecurityKeys, userSessions, userRevokeSession } from '@/api'
 import { endSession } from '@/lib/signOut'
+import { clearSigningKey } from '@/lib/sigKey'
 import * as draftStore from '@/lib/draftStore'
 import { fetchPostQuantumStatus } from '@/lib/pqSetup'
 import ProfileSection from '@/components/ProfileSection'
@@ -228,6 +229,9 @@ export default function Settings() {
         // Drafts are ciphertext under the session key; removing them on sign-out means a shared
         // browser keeps nothing that was left half-written.
         draftStore.clearAll().catch(() => {})
+        // The signing key is raw key material in sessionStorage; signing out must not leave it for the next
+        // person at this browser to use (or to read).
+        clearSigningKey()
         storage.clear?.()
       },
     })
