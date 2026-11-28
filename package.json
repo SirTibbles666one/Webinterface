@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "proofs": "./scripts/run-all-proofs.sh",
     "check:parity": "node scripts/check-live-parity.mjs dist",
-    "contracts": "node scripts/ui-contracts.mjs"
+    "contracts": "node scripts/ui-contracts.mjs",
+    "qa:prune": "node scripts/qa-prune-sessions.mjs"
   },
   "dependencies": {
     "@noble/post-quantum": "^0.7.1",

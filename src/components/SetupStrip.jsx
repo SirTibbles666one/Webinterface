@@ -13,7 +13,7 @@ export default function SetupStrip({ items, onOpen, onDismiss }) {
   if (!items || items.length === 0) return null
 
   return (
-    <div className="border-b border-line">
+    <div data-print-hide className="border-b border-line">
       <div className="mx-auto flex w-full max-w-[1040px] items-center gap-2 px-4 py-1.5 max-sm:min-h-[36px] max-sm:py-1">
         <ShieldAlert className="size-3.5 shrink-0 text-sand" aria-hidden="true" />
 

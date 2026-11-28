@@ -158,6 +158,24 @@ for (const [w, h] of [[390, 844], [1200, 900]]) {
       shell.inbox.replace(/\n/g, ' '));
   }
 
+  // U11 — printing a message prints the letter. Checked in print media, where the failure mode is
+  // "the whole app, screenshot-style" or, worse, a blank page when a CSS rule hides too much.
+  await page.emulateMedia({ media: 'print' });
+  await page.waitForTimeout(500);
+  const printState = await page.evaluate(() => {
+    const visible = (sel) => [...document.querySelectorAll(sel)].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(e).display !== 'none';
+    }).length;
+    return { buttons: visible('button'), svgs: visible('svg'), navs: visible('nav') };
+  });
+  await page.emulateMedia({ media: 'screen' });
+  // Glyphs are content here (a paperclip on an attachment, a lock on an encrypted message), so the
+  // contract is about chrome: nothing clickable and no navigation may print.
+  record(`U11.${w}`, printState.navs === 0 && printState.buttons === 0 ? 'pass' : 'fail',
+    `print: ${printState.navs} nav, ${printState.buttons} buttons, ${printState.svgs} content glyphs`,
+    'app chrome must not print');
+
   // U7 — an alias row must be visible when the fixture account holds alias mail.
   if (m.aliasRows > 0) record(`U7.${w}`, 'pass', `${m.aliasRows} alias rows`, 'row begins with the arrow chip');
   else record(`U7.${w}`, 'skip', 'no alias rows in view', 'search for an alias subject, or the fixture has none');

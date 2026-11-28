@@ -56,7 +56,7 @@ export function EmailToolbar({
   const action = 'flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[12px] transition-colors duration-120 max-sm:min-h-11 max-sm:min-w-11'
 
   return (
-    <div className="border-b border-line">
+    <div data-print-hide className="border-b border-line">
       <div className="mx-auto flex w-full max-w-[1040px] items-center gap-3 px-4 py-1.5">
         <div className="flex w-full items-center gap-3">
       {/* Selecting is the way to every bulk action, so the control that starts it is always

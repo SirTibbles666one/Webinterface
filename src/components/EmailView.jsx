@@ -294,7 +294,7 @@ const EmailView = ({
     >
       {/* The bar carries actions only. What the message is, and who sent it,
           belongs in the reading column below, where the eye already is. */}
-      <div data-view-chrome="bar" className="flex h-14 shrink-0 items-center gap-1 border-b border-line px-3 max-sm:h-12 max-sm:px-2">
+      <div data-view-chrome="bar" data-print-hide className="flex h-14 shrink-0 items-center gap-1 border-b border-line px-3 max-sm:h-12 max-sm:px-2">
         {/* Hidden only where the pane sits beside the list and the list is still reachable.
             It was `md:hidden`, so a 768px tablet got a full-screen reader with no way out. */}
         {onBack && !inline && (
