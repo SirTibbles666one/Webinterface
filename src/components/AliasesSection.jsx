@@ -156,6 +156,16 @@ export function AliasesSection() {
         </button>
       </form>
 
+      {/* What the name will do, before it exists. The old form created an address and left the person
+          to work out where mail would land and whether a view was needed. */}
+      {want.trim() && !rows.some((r) => r.address === `${want.trim().toLowerCase()}@slothlee.xyz`) && (
+        <p className="mt-1.5 text-[11px] text-ink-3">
+          <code className="font-mono text-ink-2">{want.trim().toLowerCase()}@slothlee.xyz</code> delivers
+          into this mailbox. Mail to it appears in your inbox with an <span className="text-ink-2">alias label</span>,
+          and replies leave from it. No view is created: add it to one if you want a separate lens.
+        </p>
+      )}
+
       {rows.length > 0 && (
         <ul className="mt-3 space-y-1.5">
           {rows.map((row) => (
