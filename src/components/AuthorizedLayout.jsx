@@ -147,6 +147,7 @@ const AuthorizedLayout = () => {
   }
   const dismissSetup = () => setSetupDismissed(true)
   const [needsUnlock, setNeedsUnlock] = useState(false)
+  const [counts, setCounts] = useState(null)
   // Locked mail stays readable as a list; only the bodies need the key. Dismissing the
   // prompt must not strand the account, so it is a state with a way back.
   const [unlockDismissed, setUnlockDismissed] = useState(false)
@@ -313,6 +314,8 @@ const AuthorizedLayout = () => {
     api.post('/email/flags', {}, { headers: { Authorization: `Bearer ${storage.getToken()}` } })
       .then((res) => {
         const flags = res.data?.flags ?? []
+        // Badges for the folders and views, computed by the server from the same rule the list uses.
+        setCounts(res.data?.counts ?? null)
         if (!flags.length) return
         setEmailMeta((prev) => {
           const merged = mergeServerFlags(prev, flags)
@@ -1055,6 +1058,7 @@ const AuthorizedLayout = () => {
       <div className="flex flex-1 overflow-hidden">
         <div className="hidden md:block w-64 shrink-0">
           <Sidebar
+            counts={counts}
             selectedFolder={selectedFolder}
             onSelectFolder={setSelectedFolder}
             mailboxes={mailboxes}
@@ -1099,6 +1103,7 @@ const AuthorizedLayout = () => {
                 <X className="size-5" />
               </button>
               <Sidebar
+                counts={counts}
                 selectedFolder={selectedFolder}
                 onSelectFolder={(folder) => { setSelectedFolder(folder); setNavOpen(false) }}
                 mailboxes={mailboxes}
@@ -1271,9 +1276,15 @@ const AuthorizedLayout = () => {
                       onClick={() => chooseMailbox(box.name)}
                       aria-pressed={selectedMailbox === box.name}
                       title={(box.addresses ?? []).join(', ')}
-                      className={`rounded-full px-2.5 py-1 text-[11px] ${selectedMailbox === box.name ? 'bg-primary/15 font-medium text-primary' : 'text-ink-3'}`}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] ${selectedMailbox === box.name ? 'bg-primary/15 font-medium text-primary' : 'text-ink-3'}`}
                     >
                       {box.name}
+                      {(() => {
+                        const v = counts?.views?.find((x) => x.name === box.name)
+                        return v?.unread > 0 ? (
+                          <span className="mono text-[10.5px] text-ink-3">{v.unread}</span>
+                        ) : null
+                      })()}
                     </button>
                   ))}
                 </nav>

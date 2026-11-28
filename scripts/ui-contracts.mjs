@@ -120,6 +120,31 @@ for (const [w, h] of [[390, 844], [1200, 900]]) {
       `${Math.round(wire.decoded / 1024)}KB decoded`, 'regression signal, not a budget');
   }
 
+  // U8 — the number in the shell comes from the server, not from the page of ids this tab fetched.
+  const counts = await page.evaluate(async () => {
+    const raw = localStorage.getItem('openneutron');
+    if (!raw) return null;
+    const token = JSON.parse(raw).token;
+    const r = await fetch('/api/email/flags', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: '{}' });
+    if (!r.ok) return null;
+    return (await r.json()).counts ?? null;
+  });
+  if (!counts) {
+    record(`U8.${w}`, 'fail', 'no counts from the server', '/api/email/flags returned none');
+  } else {
+    const shell = await page.evaluate(() => {
+      const inbox = [...document.querySelectorAll('nav[aria-label=Folders] button')].find((b) => /inbox/i.test(b.innerText));
+      const pills = [...document.querySelectorAll('nav[aria-label=Mailboxes] button')].map((b) => b.innerText.replace(/\n/g, ' '));
+      return { inbox: inbox?.innerText ?? '', pills };
+    });
+    const showsInbox = shell.inbox.includes(String(counts.inbox.unread));
+    const view = counts.views?.[0];
+    const showsView = !view || shell.pills.some((t) => t.includes(view.name) && t.includes(String(view.unread)));
+    record(`U8.${w}`, showsInbox && showsView ? 'pass' : 'fail',
+      `inbox badge ${showsInbox ? 'matches' : 'missing'} (${counts.inbox.unread}), view ${showsView ? 'matches' : 'missing'}`,
+      shell.inbox.replace(/\n/g, ' '));
+  }
+
   // U7 — an alias row must be visible when the fixture account holds alias mail.
   if (m.aliasRows > 0) record(`U7.${w}`, 'pass', `${m.aliasRows} alias rows`, 'row begins with the arrow chip');
   else record(`U7.${w}`, 'skip', 'no alias rows in view', 'search for an alias subject, or the fixture has none');

@@ -47,6 +47,7 @@ const rowActive = 'bg-secondary text-ink-1 before:absolute before:inset-y-1.5 be
  * as a panel that ran out of content.
  */
 const Sidebar = ({
+  counts = null,
   selectedFolder,
   onSelectFolder,
   groups,
@@ -94,6 +95,14 @@ const Sidebar = ({
   const starredCount = uids.filter((uid) => emailMeta[uid]?.starred).length
 
   const getBadge = (id) => {
+    // Server counts win: the local figure only covers the page of uids this tab has fetched, so an
+    // inbox with 43 unread read "20" until the numbers arrived from the flags pass (2026-11-28).
+    if (counts) {
+      if (id === 'inbox') return counts.inbox?.unread ?? inboxUnread
+      if (id === 'junk') return counts.junk?.unread ?? 0
+      if (id === 'trash') return counts.trash ?? trashCount
+      if (id === 'sent') return counts.sent ?? sentCount
+    }
     if (id === 'inbox') return inboxUnread
     if (id === 'starred') return starredCount
     if (id === 'sent') return sentCount
