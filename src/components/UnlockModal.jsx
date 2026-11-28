@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Lock, Loader2 } from 'lucide-react'
 import { Modal, ModalHeader, ModalContent, ModalFooter } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { decryptPrivateKey } from '@/crypto'
+import { decryptPrivateKey, hashPassword } from '@/crypto'
+import api from '@/api'
 import { keySession } from '@/keySession'
 import { storage } from '@/storage'
 import { ensureStoredKey } from '@/lib/keyRecovery'
@@ -19,16 +21,23 @@ export function UnlockModal({ isOpen, onUnlocked, onDismiss = null }) {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [keyProblem, setKeyProblem] = useState(false)
 
   const unlock = async () => {
     setError('')
+    setKeyProblem(false)
     setBusy(true)
     try {
-      await ensureStoredKey()
+      const haveKey = await ensureStoredKey()
       const encrypted = storage.getEncryptedKey()
       const salt = keySession.getSalt() || storage.getLoginSalt()
       if (!encrypted || !salt) {
-        setError('This session cannot be unlocked — please log in again')
+        // A revoked or expired session cannot fetch the wrapped key at all, and "log in again" is then the
+        // accurate instruction. Measured 2026-11-28: after a password reset revoked the sessions, an open tab
+        // showed this and looping through sign-in changed nothing — so say which of the two it is.
+        setError(haveKey === false && !encrypted
+          ? 'This tab is signed out — sign in again to unlock.'
+          : 'This session cannot be unlocked — please log in again.')
         return
       }
       const key = await decryptPrivateKey(encrypted, password, salt)
@@ -42,7 +51,24 @@ export function UnlockModal({ isOpen, onUnlocked, onDismiss = null }) {
       setPassword('')
       onUnlocked()
     } catch {
-      setError('That password did not unlock the mailbox')
+      // The password may be perfectly good: a reset changes the password the mailbox key is wrapped with, so
+      // the wrap cannot open even though sign-in accepts the credential. Ask the server which it is — that
+      // single question is the difference between "typo" and "go and fetch your recovery key".
+      let serverAccepts = false
+      try {
+        const presented = await hashPassword(password)
+        await api.post('/auth/login', { username: storage.getUsername(), password: presented })
+        serverAccepts = true
+      } catch {
+        serverAccepts = false
+      }
+      if (serverAccepts) {
+        setKeyProblem(true)
+        setError('That password is correct, but this mailbox\'s key was wrapped with a different one — a reset '
+          + 'changes it. Restore the key with your recovery key to read mail you already have.')
+      } else {
+        setError('That password did not unlock the mailbox')
+      }
     } finally {
       setBusy(false)
     }
@@ -73,6 +99,11 @@ export function UnlockModal({ isOpen, onUnlocked, onDismiss = null }) {
           autoFocus
         />
         {error && <p className="text-xs text-destructive">{error}</p>}
+        {keyProblem && (
+          <p className="text-xs">
+            <Link className="underline" to="/recover">Restore your mailbox key with your recovery key</Link>
+          </p>
+        )}
       </ModalContent>
       <ModalFooter>
         {onDismiss && (
