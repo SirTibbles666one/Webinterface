@@ -39,8 +39,23 @@ export function useEmailFetch(addresses = null) {
     const privateKey = await keySession.get()
     const newPreviews = {}
     await Promise.all(
-      bulkRes.data.emails.map(async ({ uid, data, message_key, received_at, ephemeral, from, alias }) => {
+      bulkRes.data.emails.map(async ({ uid, data, message_key, received_at, ephemeral, from, alias, oversize, size }) => {
         try {
+          // The server withholds heavy bodies from a list (one 30 MB attachment made every inbox load
+          // 39 MB, which on a phone never drew). The row is labelled by size; opening it fetches the body.
+          if (oversize) {
+            const mb = Math.max(1, Math.round((size ?? 0) / 1048576))
+            newPreviews[uid] = {
+              subject: 'Large message',
+              from: from ? { name: '', email: from } : null,
+              date: received_at ? new Date(received_at) : null,
+              preview: `${mb} MB — open to load`,
+              attachments: [],
+              alias: alias ?? null,
+              oversize: true,
+            }
+            return
+          }
           // A message that deletes on open is never delivered through this
           // path (the server withholds its body), so there is nothing to
           // decrypt here — label it from the plaintext envelope instead.
