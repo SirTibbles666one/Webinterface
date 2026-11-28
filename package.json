@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "proofs": "./scripts/run-all-proofs.sh",
-    "check:parity": "node scripts/check-live-parity.mjs dist"
+    "check:parity": "node scripts/check-live-parity.mjs dist",
+    "contracts": "node scripts/ui-contracts.mjs"
   },
   "dependencies": {
     "@noble/post-quantum": "^0.7.1",
@@ -52,6 +53,7 @@
     "globals": "^17.4.0",
     "happy-dom": "^21.0.4",
     "jsdom": "^30.1.3",
+    "playwright-core": "^1.65.1",
     "vite": "^8.0.1",
     "vitest": "^5.0.5"
   }

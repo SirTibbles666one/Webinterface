@@ -1,0 +1,158 @@
+# Sloth Lee Mail — UI contracts
+
+- Status: contracts, revision 1, 2026-11-28
+- Companion to: `PLAN-mail-uiux.md` (the design and phasing)
+- Artifact in this wave: `scripts/ui-contracts.mjs`, a live measurement gate, plus this document
+
+This is the second planning wave on the same subject, so it is deliberately a different kind of artifact: the first wave said what the product should be, this one says what can be **asserted**, what is currently true, and what fails today. A contract that nothing checks is a preference; the point of this document is to convert preferences into failures.
+
+---
+
+## 1. The inventory that changed the plan
+
+| What exists | Count | Command |
+|---|---|---|
+| React unit/component tests | 390 assertions in 75 files | `grep -c "it(\|test(" tests/*` |
+| Playwright proof scripts | 13 in `scripts/proof-*.mjs` | `ls scripts/proof-*` |
+| One-command runner | `scripts/run-all-proofs.sh` | runs proofs and Rust tests |
+| Visual/layout assertions | **0** | grep for overflow, contrast, target size, focus, keyboard returned nothing |
+| Accessibility assertions | 0 | same |
+| Performance assertions | 0 | same |
+| Alias-chip assertions | 0 | same |
+
+The gap is not test coverage. It is **which kind** of property is covered: every behavioural rule has a test; no visual, accessibility or budget property had one until this wave. That is why a composer body could be 24 px, a desktop Send button 32 px and a page load 1.4 MB while the suite stayed green.
+
+Files that already exist and are **not** to be rebuilt: the Playwright harness pattern in `proof-phone-render.mjs`, the JSON-per-check convention in `alias-audit-ui.json`, and the runner script. The new gate follows all three.
+
+---
+
+## 2. The gate
+
+`scripts/ui-contracts.mjs` — one JSON line per contract, exit code `1` when any contract fails.
+
+| Step | Command |
+|---|---|
+| Run against the live site | `CHROME_PATH=/data/tools/chromium-deps/chrome node scripts/ui-contracts.mjs` |
+| Machine-readable output | add `--json` (one object per line) |
+| Point at another instance | `BASE=https://mail.slothlee.xyz` |
+
+Design rules the harness follows, each learned from a failure in this product:
+
+- **A contract that cannot be measured is `skip`, never `pass`.** A missing fixture or a moved selector must not read as health.
+- **It measures the deployed site**, not `dist` and not the source tree: the defects it looks for only exist once rendered.
+- **It signs in for real** (token + door token + mailbox unlock). The three Unauthorized panels earlier today were invisible to every check that fetched the API directly.
+- **It emits numbers.** `25/73 targets under 24px` can be fixed and re-run; "tap targets need work" cannot.
+
+---
+
+## 3. Contracts
+
+Status values: **pinned** (a test fails if this breaks), **holds** (true today, nothing stops it breaking), **gap** (measured failing), **skip** (cannot be measured yet).
+
+| Id | Contract | Assertion | Status today | Phase |
+|---|---|---|---|---|
+| U1 | No horizontal scroll at either width | `scrollWidth - clientWidth == 0` | pinned by this gate, holds (0 px) | P2 |
+| U2 | No interactive target under 24 px | rect sweep, every control | **gap**: 25 of 73 at 1200 | P2 |
+| U3 | Zero console errors on load | console listener | pinned, holds (0) | — |
+| U4 | Primary action ≥ 44 px, compose body usable | Send rect, editor height | **gap**: 89×32 and 115 px at 1200 | P4 |
+| U5 | Cold transfer ≤ 600 KB on phone | sum of response bodies | **gap**: 947 KB | P1 |
+| U6 | An empty result says why and offers a way back | search a non-matching string | pinned, holds | P8 |
+| U7 | Alias mail is visibly labelled | row begins with the arrow chip | skip: no alias row in the fixture view | P2 |
+| U9 | Body text ≥ 12 px | computed font size | warn: 16 at 390, 22 at 1200 | P7 |
+| C1 | A list never shows a message whose file is missing | server test | pinned (Rust) | — |
+| C2 | An account's list, admin count and bulk agree | API comparison | holds, unpinned (manual only) | P6 |
+| C3 | Empty trash cannot run without the password | API call without the header | gap: no such check exists today | P0 |
+| C4 | Revoking a session invalidates its token | API call after revoke | gap: feature does not exist yet | P0 |
+| C5 | A view may contain an address that another view also contains | API POST | pinned by behaviour, unpinned by test | P5 |
+| C6 | Creating or deleting an alias edits no view | API compare before/after | holds, unpinned | P5 |
+| C7 | Reply pre-fills the alias the message arrived at | compose state | pinned by audit, unpinned by test | P3 |
+| C8 | A message over 512 KB never rides in a list | bulk payload inspection | pinned by behaviour, unpinned by test | — |
+| C9 | Every screen ships four states | state matrix inspection | gap: no such check | P8 |
+| C10 | Contrast meets AA on body and large text | computed colours | skip: needs a contrast pass design | P7 |
+
+Two contracts changed status while this document was being written: U1 and U6 were the cheapest to pin and are now permanent. That is the intended pattern — every wave should end by making one true thing unbreakable.
+
+---
+
+## 4. Threshold table
+
+The numbers a future session argues with, in one place.
+
+| Check | Measure | Fails at | Mode |
+|---|---|---|---|
+| Overflow | px difference | > 0 | fail |
+| Target size | width or height | < 24 px (any), < 44 px (phone primary) | fail |
+| Console | listener | any error | fail |
+| Transfer | response bodies, cold | > 600 KB phone | fail |
+| Empty state | text + exit control | either missing | fail |
+| Body text | computed px | < 12 px | warn |
+| Count parity | API vs UI | any mismatch | fail |
+| Bulk payload | bytes for 50 rows | > 64 KB | fail |
+| Message body in a list | per-message bytes | > 512 KB inline | fail |
+
+**What cannot be computed, and why that is stated rather than hidden:** contrast over gradient or image backgrounds; screen-reader announcement quality; whether an empty-state sentence is comprehensible; LCP without a defined throttling profile. Each gets a manual pass with a written findings file, and each is marked here so a later reader does not treat the automated score as the whole claim.
+
+---
+
+## 5. Baseline (run today, deployed site)
+
+| Contract | 390×844 | 1200×900 |
+|---|---|---|
+| U1 overflow | 0 px | 0 px |
+| U2 targets < 24 px | 0 of 47 | 25 of 73 |
+| U3 console errors | 0 | 0 |
+| U4 Send / editor | 99×44 px / 501 px | 89×32 px / 115 px |
+| U5 transfer | 947 KB | — |
+| U6 empty state | present with exit | present with exit |
+| U7 alias label | skip (no alias row in view) | skip |
+| U9 text < 12 px | 16 nodes (warn) | 22 nodes (warn) |
+
+Exit code: **1**. Three contracts fail: desktop target size, desktop compose, phone transfer. That is the correct state for a baseline — the gate is not allowed to be green while the defects in the plan are live.
+
+Two numbers that look contradictory with the plan and are not: the plan reports **59 of 73 targets under 44 px** and this gate reports **25 of 73 under 24 px**. Both are true; 44 px is the phone-primary standard, 24 px is the WCAG 2.2 minimum applied everywhere. The lower number is the one that fails CI.
+
+---
+
+## 6. Fixtures the contracts need
+
+| Fixture | Used by | Today |
+|---|---|---|
+| A signed-in QA account with an unlocked mailbox | every contract | present (`/data/state/mail-qa`) |
+| At least one message that arrived through an alias | U7, C7 | **missing from the inbox view** — the fixture account's alias mail is not in the default view |
+| An empty view | U6 alternative path | present (create a view with an address that has no mail) |
+| A message over 512 KB | C8 | exists on the owner's account; needs a QA-owned one |
+| A second session to revoke | C4 | blocked until P0 ships sessions |
+
+The alias fixture is the first thing to fix: two contracts are `skip` only because the data is not there, and a skipped contract is indistinguishable from a passing one in a summary.
+
+---
+
+## 7. What each phase must turn green
+
+| Phase | Contracts closed | Evidence required |
+|---|---|---|
+| P0 | C3, C4 | API call without password returns 401 and deletes nothing; revoked token returns 401 |
+| P1 | U5 | cold transfer ≤ 600 KB, measured by this gate |
+| P2 | U2, U7 | 0 targets under 24 px at both widths; alias row labelled with the fixture restored |
+| P3 | C7 | reply compose shows the alias as From |
+| P4 | U4 | Send ≥ 44 px and editor ≥ 200 px at 1200 |
+| P5 | C5, C6 | two views share an address; alias lifecycle edits no view |
+| P6 | C2 | admin count equals the account's own view count, 0 tolerance |
+| P7 | U9, C10 | 0 body text under 12 px; AA pass recorded with sampled pairs |
+| P8 | U6, C9 | every screen has four states; empty results keep their exit |
+
+---
+
+## 8. Corrections
+
+| Claimed | Measured | Reading |
+|---|---|---|
+| "The client has no tests" | 390 assertions in 75 files | It has no *visual* tests; the inventory table above replaces the claim |
+| "59 targets under 44 px" (plan) | gate: 25 under 24 px | Both true at different thresholds; the gate's number is the CI gate |
+| "No console errors" from a single audit run | gate: 0 at both widths, after `/sw.js` was fixed | Confirmed twice, now pinned by U3 |
+
+---
+
+## 9. Next slice
+
+The cheapest shippable item left is **U4 at 1200**: Send to 44 px and the dock body to a 240 px minimum. It is a two-class change in `ComposeWindow`, it closes a failing contract, and the gate proves it in one run. U2 follows (hit areas around the 16 px checkboxes and the 18 px sidebar toggles), then U5, which is the largest piece and belongs to P1.
