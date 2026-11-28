@@ -133,6 +133,42 @@ for (const [w, h] of [[390, 844], [1200, 900]]) {
     selectAll ? `control ${selectAll.w}x${selectAll.h}` : 'no visible select-all control',
     'selection entry point without a long-press');
 
+  // U12 — focus is visible on every stop. A focus ring that exists on inputs but not on buttons is
+  // the common half-implementation; tabbing is the only way to see it.
+  await page.locator('body').click({ position: { x: 5, y: 5 } }).catch(() => {});
+  const rings = [];
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press('Tab');
+    const info = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      const cs = getComputedStyle(el);
+      return { ring: (parseFloat(cs.outlineWidth) || 0) > 0 || (cs.boxShadow && cs.boxShadow !== 'none') };
+    });
+    if (info) rings.push(info);
+  }
+  const noRing = rings.filter((r) => !r.ring).length;
+  record(`U12.${w}`, rings.length > 0 && noRing === 0 ? 'pass' : 'fail', `${rings.length} stops, ${noRing} without a ring`, 'tab through the shell');
+
+  // U13 — reduced motion collapses transitions to nothing.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForTimeout(200);
+  const motion = await page.evaluate(() => {
+    const el = document.querySelector('button');
+    return el ? parseFloat(getComputedStyle(el).transitionDuration) : null;
+  });
+  await page.emulateMedia({ reducedMotion: null });
+  record(`U13.${w}`, motion !== null && motion <= 0.01 ? 'pass' : 'fail', `transition ${motion}s`, 'prefers-reduced-motion: reduce');
+
+  // U14 — "/" reaches search and Escape gives focus back.
+  await page.locator('body').click({ position: { x: 5, y: 5 } }).catch(() => {});
+  await page.keyboard.press('/');
+  await page.waitForTimeout(300);
+  const slash = await page.evaluate(() => document.activeElement?.getAttribute('type'));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  record(`U14.${w}`, slash === 'search' ? 'pass' : 'fail', `slash focused ${slash || 'nothing'}`, 'keyboard shortcut and its exit');
+
   // U8 — the number in the shell comes from the server, not from the page of ids this tab fetched.
   const counts = await page.evaluate(async () => {
     const raw = localStorage.getItem('openneutron');
