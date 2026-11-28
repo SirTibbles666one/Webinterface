@@ -340,6 +340,17 @@ const EmailList = ({
                           </span>
                         </span>
                         <span className="mt-0.5 block truncate text-[13px] text-ink-2">
+                          {/* Which address this arrived at, when it was an alias (2026-11-28). Mail to an
+                              alias looked exactly like ordinary inbox mail, so "my alias gets nothing"
+                              and "my alias mail is here, unlabelled" read the same on screen. */}
+                          {latest.alias ? (
+                            <span
+                              className="mono mr-1.5 rounded bg-secondary px-1.5 py-0.5 text-[10.5px] text-ink-2 align-middle"
+                              title={`Arrived at ${latest.alias}@slothlee.xyz`}
+                            >
+                              → {latest.alias}
+                            </span>
+                          ) : null}
                           {thread.count > 1 ? `[${thread.count}] ` : ''}{thread.subject}
                         </span>
                         {/* Two lines, like a Proton row: people, then subject. */}
