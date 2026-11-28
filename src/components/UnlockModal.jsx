@@ -5,7 +5,7 @@ import { Modal, ModalHeader, ModalContent, ModalFooter } from '@/components/ui/M
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { decryptPrivateKey, hashPassword } from '@/crypto'
-import api, { userStartNewKey } from '@/api'
+import { userStartNewKey } from '@/api'
 import { keySession } from '@/keySession'
 import { storage } from '@/storage'
 import { ensureStoredKey } from '@/lib/keyRecovery'
@@ -50,12 +50,13 @@ export function UnlockModal({ isOpen, onUnlocked, onDismiss = null }) {
       const encrypted = storage.getEncryptedKey()
       const salt = keySession.getSalt() || storage.getLoginSalt()
       if (!encrypted || !salt) {
-        // A revoked or expired session cannot fetch the wrapped key at all, and "log in again" is then the
-        // accurate instruction. Measured 2026-11-28: after a password reset revoked the sessions, an open tab
-        // showed this and looping through sign-in changed nothing — so say which of the two it is.
-        setError(haveKey === false && !encrypted
-          ? 'This tab is signed out — sign in again to unlock.'
-          : 'This session cannot be unlocked — please log in again.')
+        // A reset can leave this tab without a wrapped key to open at all. Saying "log in again" was a loop
+        // (measured 2026-11-28, an account spent an evening in it): signing in again lands on this same
+        // dialog. Both real ways forward are offered instead, and they work whether or not the key is here.
+        setKeyProblem(true)
+        setError(haveKey === false
+          ? 'Signed out — sign in again, then choose one of the options below if the mailbox stays shut.'
+          : 'This tab has no mailbox key to open. If you have just changed or reset your password, that is why.')
         return
       }
       const key = await decryptPrivateKey(encrypted, password, salt)
@@ -69,24 +70,12 @@ export function UnlockModal({ isOpen, onUnlocked, onDismiss = null }) {
       setPassword('')
       onUnlocked()
     } catch {
-      // The password may be perfectly good: a reset changes the password the mailbox key is wrapped with, so
-      // the wrap cannot open even though sign-in accepts the credential. Ask the server which it is — that
-      // single question is the difference between "typo" and "go and fetch your recovery key".
-      let serverAccepts = false
-      try {
-        const presented = await hashPassword(password)
-        await api.post('/auth/login', { username: storage.getUsername(), password: presented })
-        serverAccepts = true
-      } catch {
-        serverAccepts = false
-      }
-      if (serverAccepts) {
-        setKeyProblem(true)
-        setError('That password is correct, but this mailbox\'s key was wrapped with a different one — a reset '
-          + 'changes it. Restore the key with your recovery key to read mail you already have.')
-      } else {
-        setError('That password did not unlock the mailbox')
-      }
+      // Deliberately no server check here: posting the password to /auth/login on every failed attempt spends
+      // the account's ten-failure budget, so a few typos would lock someone out of the mailbox they are trying
+      // to open. The two options below are correct in both cases — a wrong password simply fails them too.
+      setKeyProblem(true)
+      setError('That password did not open the mailbox key on this device. If you have just reset your '
+        + 'password, this is expected: a reset changes the password the key is wrapped with.')
     } finally {
       setBusy(false)
     }
