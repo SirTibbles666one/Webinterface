@@ -46,7 +46,7 @@ export function useEmailFetch(addresses = null) {
           if (oversize) {
             const mb = Math.max(1, Math.round((size ?? 0) / 1048576))
             newPreviews[uid] = {
-              subject: 'Large message',
+              subject: `Large message (${mb} MB)`,
               from: from ? { name: '', email: from } : null,
               date: received_at ? new Date(received_at) : null,
               preview: `${mb} MB — open to load`,
