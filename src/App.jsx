@@ -4,6 +4,7 @@ import Login from './components/Login'
 import AuthorizedLayout from './components/AuthorizedLayout'
 import NotFound from '@/pages/NotFound'
 import Toaster from '@/components/Toaster'
+import { StaleBuildBanner } from '@/components/StaleBuildBanner'
 import ProtectedRoute from './components/ProtectedRoute'
 
 // Screens most visits never open load when they are opened. The first load used to carry all
@@ -22,6 +23,8 @@ function ScreenLoading() {
 function App() {
   return (
     <>
+      {/* Above the routes: a tab running an older bundle must be told so on every screen, including login. */}
+      <StaleBuildBanner />
       <Suspense fallback={<ScreenLoading />}>
         <Routes>
           <Route path="/login" element={<Login />} />
