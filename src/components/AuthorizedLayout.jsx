@@ -1253,6 +1253,7 @@ const AuthorizedLayout = () => {
                   exactly as it does in the desktop pane. */}
               {mailboxes.length > 0 && (
                 <nav aria-label="Mailboxes" className="flex flex-wrap items-center gap-1.5 border-b border-line px-3 py-2">
+                  {!mailboxes.some((b) => (b.name ?? '').toLowerCase() === 'all mail') && (
                   <button
                     type="button"
                     onClick={() => chooseMailbox('')}
@@ -1261,6 +1262,7 @@ const AuthorizedLayout = () => {
                   >
                     All mail
                   </button>
+                  )}
                   {mailboxes.map((box) => (
                     <button
                       key={box.name}

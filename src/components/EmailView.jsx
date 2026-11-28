@@ -551,7 +551,7 @@ const EmailView = ({
                     {email.from.email}
                   </p>
                 )}
-                <p className="mt-1 text-[12px] text-ink-2 max-sm:hidden">
+                <p className="mt-1 text-[12px] text-ink-2 ">
                   to {toSummary(email.to, myEmail)}
                 </p>
               </div>

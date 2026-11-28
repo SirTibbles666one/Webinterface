@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import api from '@/api'
+import { getUsage } from '@/api'
 
 /**
  * What this mailbox is holding.
@@ -23,8 +23,8 @@ export function StorageSection() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    api.get('/usage')
-      .then((res) => setData(res.data))
+    getUsage()
+      .then((data) => setData(data))
       .catch((err) => setError(err.response?.data?.error ?? 'Could not read the storage figures'))
   }, [])
 

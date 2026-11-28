@@ -628,6 +628,27 @@ export const unsnoozeEmail = async (uid) => {
 // Named mailboxes: a set of the account's own address and aliases, read together.
 // The server decides what the caller may put in one, and says so with its own
 // error rather than letting the client guess.
+// The three read-only panels added on 2026-11-28 need the same Bearer header as every other call.
+// They used api.get() directly, which has no interceptor: the server answered 401 and the screen
+// rendered the word "Unauthorized" instead of the figures.
+export const getUsage = async () => {
+  const token = storage.getToken()
+  const response = await api.get('/usage', { headers: { Authorization: `Bearer ${token}` } })
+  return response.data
+}
+
+export const getDeliverability = async () => {
+  const token = storage.getToken()
+  const response = await api.get('/reports', { headers: { Authorization: `Bearer ${token}` } })
+  return response.data
+}
+
+export const getMailDiagnostics = async () => {
+  const token = storage.getToken()
+  const response = await api.get('/diagnostics', { headers: { Authorization: `Bearer ${token}` } })
+  return response.data
+}
+
 export const listMailboxes = async () => {
   const token = storage.getToken()
   const response = await api.get('/mailboxes', { headers: { Authorization: `Bearer ${token}` } })

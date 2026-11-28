@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import api from '@/api'
+import { getMailDiagnostics } from '@/api'
 
 /**
  * What the server holds for this account.
@@ -14,8 +14,8 @@ export function MailDiagnosticsSection() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    api.get('/diagnostics')
-      .then((res) => setData(res.data))
+    getMailDiagnostics()
+      .then((data) => setData(data))
       .catch((err) => setError(err.response?.data?.error ?? 'Could not read the diagnostics'))
   }, [])
 

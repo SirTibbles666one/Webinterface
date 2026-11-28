@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import api from '@/api'
+import { getDeliverability } from '@/api'
 
 /**
  * What the reporting world says about this domain.
@@ -25,8 +25,8 @@ export function DeliverabilitySection() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    api.get('/reports')
-      .then((res) => setData(res.data))
+    getDeliverability()
+      .then((data) => setData(data))
       .catch((err) => setError(err.response?.data?.error ?? 'Could not read the deliverability reports'))
   }, [])
 

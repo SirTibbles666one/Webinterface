@@ -692,7 +692,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                   <span className="text-sm font-semibold text-muted-foreground w-16 shrink-0 py-1.5">From:</span>
                   {/* Phones get one row showing the chosen identity. Three wrapped rows of
                       chips cost ~100px of a composer that already fights the keyboard. */}
-                  <div className="hidden flex-wrap gap-1.5 py-1 sm:flex">
+                  <div className="hidden flex-nowrap gap-1.5 py-1 overflow-x-auto sm:flex">
                     <button
                       type="button"
                       onClick={() => setFromAlias('')}
