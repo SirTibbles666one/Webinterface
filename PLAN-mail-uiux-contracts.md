@@ -66,6 +66,7 @@ Status values: **pinned** (a test fails if this breaks), **holds** (true today, 
 | U13 | Reduced motion collapses transitions | emulate reduce, read duration | pinned, holds (0.001 s) | P7 |
 | U14 | `/` reaches search, Escape releases it | keyboard, active element type | pinned, holds (search, then body) | P7 |
 | U15 | Settings is five groups; one click reaches a section | nav labels + section top after click | pinned, holds (5 groups, 19 items, 141/72 px) | P6 |
+| U16 | Going offline is stated | context offline, body text | pinned, holds (banner at both widths) | P8 |
 | C1 | A list never shows a message whose file is missing | server test | pinned (Rust) | — |
 | C2 | An account's list, admin count and bulk agree | API comparison | holds, unpinned (manual only) | P6 |
 | C3 | Empty trash cannot run without the password | API call without the header | gap: no such check exists today | P0 |
@@ -77,7 +78,7 @@ Status values: **pinned** (a test fails if this breaks), **holds** (true today, 
 | C9 | Every screen ships four states | state matrix inspection | gap: no such check | P8 |
 | C10 | Contrast meets AA on body and large text | computed colours, both themes | measured: dark worst 7.2, light worst 5.04, 0 pairs below 4.5; harness is manual, not in the gate | P7 |
 
-Fourteen contracts are pinned by the gate and pass: U1, U2, U4, U5, U6, U7, U8, U9, U10, U11, U12, U13, U14 and U15. That is the intended pattern — every wave should end by making one true thing unbreakable.
+Fifteen contracts are pinned by the gate and pass: U1, U2, U4, U5, U6, U7, U8, U9, U10, U11, U12, U13, U14, U15 and U16. That is the intended pattern — every wave should end by making one true thing unbreakable.
 
 U0 is the newest: before any measurement, the gate asserts it is looking at a signed-in inbox. Without it an expired session measured the login page and reported clean numbers for the wrong screen.
 
@@ -118,7 +119,7 @@ The numbers a future session argues with, in one place.
 | U7 alias label | skip (no alias row in view) | skip |
 | U9 text < 12 px | 16 nodes (warn) | 22 nodes (warn) |
 
-Exit code after the first execution passes: **0** — 32 pass, 0 fail, 0 skip. The baseline above now describes the deployed build; the original red baseline (25 targets under 24 px, 32 px Send, 115 px editor, 947 KB decoded mis-read as transfer) is what the phases fixed.
+Exit code after the first execution passes: **0** — 34 pass, 0 fail, 0 skip. The baseline above now describes the deployed build; the original red baseline (25 targets under 24 px, 32 px Send, 115 px editor, 947 KB decoded mis-read as transfer) is what the phases fixed.
 
 Two numbers that look contradictory with the plan and are not: the plan reports **59 of 73 targets under 44 px** and this gate reports **25 of 73 under 24 px**. Both are true; 44 px is the phone-primary standard, 24 px is the WCAG 2.2 minimum applied everywhere. The lower number is the one that fails CI.
 

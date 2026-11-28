@@ -163,6 +163,17 @@ for (const [w, h] of [[390, 844], [1200, 900]]) {
   await page.goto('https://mail.slothlee.xyz/', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2000);
 
+  // U16 — going offline is stated, not silent. The list keeps showing what was fetched, so without a
+  // banner an offline app looks like an empty mailbox.
+  await ctx.setOffline(true);
+  await page.waitForTimeout(900);
+  const offlineText = await page.evaluate(() => document.body.innerText);
+  await ctx.setOffline(false);
+  await page.waitForTimeout(600);
+  record(`U16.${w}`, /you are offline/i.test(offlineText) ? 'pass' : 'fail',
+    /you are offline/i.test(offlineText) ? 'banner shown' : 'no banner while offline',
+    'context.setOffline(true)');
+
   // U12 — focus is visible on every stop. A focus ring that exists on inputs but not on buttons is
   // the common half-implementation; tabbing is the only way to see it.
   await page.locator('body').click({ position: { x: 5, y: 5 } }).catch(() => {});

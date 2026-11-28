@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useMemo, useRef, Suspense, lazy } fro
 import { useNavigate } from 'react-router-dom'
 import { Inbox, PenLine, X } from 'lucide-react'
 import Sidebar from '@/components/Sidebar'
+import { OfflineBanner } from '@/components/OfflineBanner'
 import { hashPassword } from '@/crypto'
 import EmailList from '@/components/EmailList'
 import ScheduledPanel from '@/components/ScheduledPanel'
@@ -1139,6 +1140,7 @@ const AuthorizedLayout = () => {
             onOpenNav={() => setNavOpen(true)}
             
           />
+          <OfflineBanner />
           {/* One strip above the list, never two: while the mailbox is locked the unlock
               is the thing that matters, so the setup gaps wait their turn. */}
           <SetupStrip
