@@ -21,7 +21,7 @@ export default function SetupStrip({ items, onOpen, onDismiss }) {
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="flex min-w-0 items-start gap-1.5 text-left text-[12px] text-ink-2 hover:text-ink-1 max-sm:min-h-11 max-sm:items-center"
+          className="flex min-h-6 min-w-0 items-start gap-1.5 text-left text-[12px] text-ink-2 hover:text-ink-1 max-sm:min-h-11 max-sm:items-center"
         >
           {open ? <ChevronDown className="mt-[3px] size-3.5 shrink-0 text-ink-3" /> : <ChevronRight className="mt-[3px] size-3.5 shrink-0 text-ink-3" />}
           <span className="truncate max-sm:line-clamp-2 max-sm:whitespace-normal">
@@ -52,7 +52,7 @@ export default function SetupStrip({ items, onOpen, onDismiss }) {
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss"
-            className="flex items-center justify-center rounded p-1 text-ink-3 transition-colors duration-120 hover:text-ink-1 max-sm:min-h-11 max-sm:min-w-11"
+            className="flex min-h-6 min-w-6 items-center justify-center rounded p-1 text-ink-3 transition-colors duration-120 hover:text-ink-1 max-sm:min-h-11 max-sm:min-w-11"
           >
             ×
           </button>

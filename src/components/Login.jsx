@@ -418,12 +418,12 @@ const Login = () => {
           <div className="mt-7 space-y-2 border-t border-line pt-5">
             <p className="text-[12px] text-ink-2">
               Need a mailbox?{' '}
-              <a href="/signup" className="text-primary underline underline-offset-2 hover:text-primary/85">
+              <a href="/signup" className="inline-flex min-h-6 items-center text-primary underline underline-offset-2 hover:text-primary/85">
                 Request one
               </a>
             </p>
             <p className="text-[12px] leading-relaxed text-ink-3">
-              <Link to="/recover" className="text-ink-2 underline underline-offset-2 hover:text-ink-1">
+              <Link to="/recover" className="inline-flex min-h-6 items-center text-ink-2 underline underline-offset-2 hover:text-ink-1">
                 Recover with a recovery key
               </Link>{' '}
               — keeps all your old mail. Without a recovery key, a password reset is the only other

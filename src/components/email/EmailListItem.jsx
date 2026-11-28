@@ -134,7 +134,7 @@ export function EmailListItem({
             onCheck(uid)
           }}
           // The box is 16px; the button around it is thumb-sized on a phone.
-          className="flex items-center justify-center max-sm:min-h-11 max-sm:min-w-11"
+          className="flex min-h-6 min-w-6 items-center justify-center max-sm:min-h-11 max-sm:min-w-11"
         >
           <span
             className={`flex size-4 items-center justify-center rounded border transition-all duration-120 max-sm:size-5 ${
@@ -220,7 +220,7 @@ export function EmailListItem({
                   e.stopPropagation()
                   onToggleStar(uid)
                 }}
-                className={`-m-1 rounded p-1 transition-colors duration-120 hover:text-sand ${
+                className={`-m-1 inline-flex min-h-6 min-w-6 items-center justify-center rounded p-1 transition-colors duration-120 hover:text-sand ${
                   isStarred ? 'text-sand' : 'text-ink-3'
                 }`}
               >

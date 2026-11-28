@@ -307,7 +307,7 @@ const EmailList = ({
                             e.stopPropagation()
                             toggleThread(thread.uids)
                           }}
-                          className="flex items-center justify-center max-sm:min-h-11 max-sm:min-w-11"
+                          className="flex min-h-6 min-w-6 items-center justify-center max-sm:min-h-11 max-sm:min-w-11"
                         >
                           <span
                             className={`flex size-4 items-center justify-center rounded border transition-all duration-120 max-sm:size-5 ${

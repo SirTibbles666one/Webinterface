@@ -205,7 +205,7 @@ const Sidebar = ({
         <span className="label">Groups</span>
         <button
           onClick={onRequestCreateGroup}
-          className="flex items-center justify-center rounded p-0.5 text-ink-3 transition-colors duration-120 hover:text-ink-1 max-md:min-h-11 max-md:min-w-11"
+          className="flex min-h-6 min-w-6 items-center justify-center rounded p-0.5 text-ink-3 transition-colors duration-120 hover:text-ink-1 max-md:min-h-11 max-md:min-w-11"
           title="New group"
           aria-label="New group"
         >
@@ -272,7 +272,7 @@ const Sidebar = ({
             </p>
             <button
               onClick={onRequestCreateGroup}
-              className="mt-2 inline-flex items-center gap-1.5 text-[12px] text-ink-2 transition-colors duration-120 hover:text-ink-1"
+              className="mt-2 inline-flex min-h-6 items-center gap-1.5 text-[12px] text-ink-2 transition-colors duration-120 hover:text-ink-1"
             >
               <FolderPlus className="size-3.5" /> New group
             </button>

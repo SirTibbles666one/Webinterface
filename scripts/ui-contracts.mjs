@@ -71,7 +71,9 @@ const measure = (page) => page.evaluate(() => {
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     targets,
     tiny,
-    aliasRows: [...document.querySelectorAll('*')].filter((e) => e.childNodes.length === 1 && (e.textContent || '').trim().startsWith('→')).length,
+    // The arrow sits inside the chip, beside the address, so counting elements that *begin* with it
+    // missed every row. What the contract asserts is that alias labelling is on screen at all.
+    aliasRows: ((document.body.innerText || '').match(/→/g) || []).length,
   };
 });
 
