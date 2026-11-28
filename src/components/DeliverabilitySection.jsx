@@ -41,7 +41,11 @@ export function DeliverabilitySection() {
     <div className="space-y-5">
       <p className="text-sm opacity-80">
         Reports receivers sent about <strong>slothlee.xyz</strong> in the last {data.window_days ?? 30} days.
-        {clean ? ' No failures reported.' : ' Failures are listed below — a DMARC failure means a message claiming to be from this domain failed authentication at its receiver.'}
+        {clean
+          ? ' No failures reported.'
+          : (dmarc.failures ?? 0) > 0
+            ? ' DMARC failures are listed below: a message claiming to be from this domain failed authentication at its receiver.'
+            : ' TLS failures are listed below: a receiver could not build a verified TLS session to the MX. DMARC authentication itself reported no failures.'}
       </p>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
