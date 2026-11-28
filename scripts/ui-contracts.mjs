@@ -120,6 +120,19 @@ for (const [w, h] of [[390, 844], [1200, 900]]) {
       `${Math.round(wire.decoded / 1024)}KB decoded`, 'regression signal, not a budget');
   }
 
+  // U10 — a selection must be startable without a gesture. Long-press is a shortcut, not a control a
+  // person can find, and it was the only way in on a phone until this pass.
+  const selectAll = await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll('button')];
+    const b = buttons.find((x) => /select all|clear the selection/i.test((x.innerText || '') + ' ' + (x.getAttribute('aria-label') || '')));
+    if (!b) return null;
+    const r = b.getBoundingClientRect();
+    return { w: Math.round(r.width), h: Math.round(r.height) };
+  });
+  record(`U10.${w}`, selectAll && selectAll.w >= 24 && selectAll.h >= 24 ? 'pass' : 'fail',
+    selectAll ? `control ${selectAll.w}x${selectAll.h}` : 'no visible select-all control',
+    'selection entry point without a long-press');
+
   // U8 — the number in the shell comes from the server, not from the page of ids this tab fetched.
   const counts = await page.evaluate(async () => {
     const raw = localStorage.getItem('openneutron');
