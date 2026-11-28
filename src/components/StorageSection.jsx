@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getUsage } from '@/api'
+import { PanelSkeleton } from '@/components/ui/PanelSkeleton'
 
 /**
  * What this mailbox is holding.
@@ -29,7 +30,7 @@ export function StorageSection() {
   }, [])
 
   if (error) return <p className="text-sm opacity-80">{error}</p>
-  if (!data) return <p className="text-sm opacity-80">Counting…</p>
+  if (!data) return <PanelSkeleton />
 
   const pct = Math.min(100, Math.round(((data.bytes ?? 0) / SOFT_CAP) * 100))
 

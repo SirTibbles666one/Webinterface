@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getMailDiagnostics } from '@/api'
+import { PanelSkeleton } from '@/components/ui/PanelSkeleton'
 
 /**
  * What the server holds for this account.
@@ -20,7 +21,7 @@ export function MailDiagnosticsSection() {
   }, [])
 
   if (error) return <p className="text-sm opacity-80">{error}</p>
-  if (!data) return <p className="text-sm opacity-80">Reading…</p>
+  if (!data) return <PanelSkeleton />
 
   const aliases = data.aliases ?? []
   const mailboxes = data.mailboxes ?? []

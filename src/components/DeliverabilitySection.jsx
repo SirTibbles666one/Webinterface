@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getDeliverability } from '@/api'
+import { PanelSkeleton } from '@/components/ui/PanelSkeleton'
 
 /**
  * What the reporting world says about this domain.
@@ -31,7 +32,7 @@ export function DeliverabilitySection() {
   }, [])
 
   if (error) return <p className="text-sm opacity-80">{error}</p>
-  if (!data) return <p className="text-sm opacity-80">Reading reports…</p>
+  if (!data) return <PanelSkeleton />
 
   const dmarc = data.dmarc ?? {}
   const tls = data.tls ?? {}
