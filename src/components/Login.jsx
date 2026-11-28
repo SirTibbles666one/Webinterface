@@ -39,6 +39,7 @@ const Login = () => {
 
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [keyLocked, setKeyLocked] = useState(false)
   const navigate = useNavigate()
 
   const handleLogin = async (e) => {
@@ -147,7 +148,15 @@ const Login = () => {
             if (!sig.ok) console.warn('[Login] signing key unavailable:', sig.reason)
             debugLog('[Login] ✅ Private key decrypted and loaded into session')
           } catch (keyErr) {
+            // Measured 2026-11-28: eleven@ reset their password, signed in five times successfully, and
+            // reported "the password shows as wrong". The server was right every time; the mailbox key could
+            // not be unwrapped (the new password derives a different key) and this branch said nothing, so the
+            // only visible symptom was an empty, unreadable mailbox.
             console.error('[Login] ❌ Failed to decrypt private key:', keyErr)
+            setKeyLocked(true)
+            setError('Your password was accepted, but this browser could not open your mailbox key — a reset '
+              + 'changes the password the key is wrapped with. Restore it with your recovery key to read mail '
+              + 'you already have.')
           }
         } else {
           console.warn('[Login] ⚠️ Cannot load private key — missing fields:', {
@@ -299,6 +308,11 @@ const Login = () => {
               </Field>
 
               {error && <p className="text-[12.5px] text-destructive" role="alert">{error}</p>}
+              {keyLocked && (
+                <p className="text-[12px] text-ink-3">
+                  <Link className="underline" to="/recover">Restore your mailbox key with your recovery key</Link>
+                </p>
+              )}
 
               <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? 'Generating keys…' : 'Create keys and sign in'}

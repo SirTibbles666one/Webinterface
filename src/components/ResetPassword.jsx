@@ -71,8 +71,9 @@ export default function ResetPassword() {
             Your password is set. Sign in with it and you will be asked to create a new encryption key.
           </p>
           <p className="text-[12px] leading-relaxed text-ink-3">
-            Mail that was encrypted to your old key cannot be read any more. If you exported a copy
-            of that key, import it after signing in — everything opens again.
+            Mail that was encrypted to your old key cannot be read any more until you restore that key.
+            Use the recovery key you saved when you set the account up (or an exported copy of the key) on
+            the recover page — everything opens again, including mail from before the reset.
           </p>
           <Link
             to="/login"
