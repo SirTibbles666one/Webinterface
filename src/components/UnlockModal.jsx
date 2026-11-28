@@ -4,8 +4,8 @@ import { Lock, Loader2 } from 'lucide-react'
 import { Modal, ModalHeader, ModalContent, ModalFooter } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { decryptPrivateKey, hashPassword } from '@/crypto'
-import { userStartNewKey } from '@/api'
+import { decryptPrivateKey, hashPassword, generateKeyPair, exportPublicKeyBase64, encryptPrivateKey } from '@/crypto'
+import { userSetCredentials } from '@/api'
 import { keySession } from '@/keySession'
 import { storage } from '@/storage'
 import { ensureStoredKey } from '@/lib/keyRecovery'
@@ -27,15 +27,25 @@ export function UnlockModal({ isOpen, onUnlocked, onDismiss = null }) {
     setBusy(true)
     setError('')
     try {
-      // Proof first: the server will not clear a mailbox key without the password being presented.
-      await userStartNewKey(await hashPassword(password))
-      storage.clear?.()
-      keySession.clear?.()
-      // A full navigation on purpose: the key material this tab held is being thrown away, so a clean
-      // load is the state we want, and the component stays renderable without a router in tests.
-      window.location.assign('/login')
+      const salt = keySession.getSalt() || storage.getLoginSalt()
+      if (!salt) throw new Error('no salt in this tab — sign in again first')
+      // Make the key here, wrap it with the password already typed, and send it in one call. The earlier
+      // version reset the account and bounced through sign-in, which could not work: the server's "needs a
+      // fresh setup" test is a missing password hash, not a missing key, so the account came back to this same
+      // dialog. Measured 2026-11-28: three presses, three sign-ins, no setup screen.
+      const pair = await generateKeyPair()
+      const publicKeyB64 = await exportPublicKeyBase64(pair.publicKey)
+      const wrapped = await encryptPrivateKey(pair.privateKey, password, salt)
+      const proof = await hashPassword(password)
+      await userSetCredentials(undefined, publicKeyB64, wrapped, proof)
+      storage.set?.({ encrypted_key: wrapped, public_key: publicKeyB64 })
+      await keySession.set(pair.privateKey)
+      await loadPostQuantumKey(password, salt)
+      setPassword('')
+      onUnlocked()
     } catch (err) {
-      setError(err?.response?.data?.error || 'Could not start a new key — sign in again and try once more.')
+      const message = err?.response?.data?.error
+      setError(message || 'Could not create a new key — check the password and try once more.')
     } finally {
       setBusy(false)
     }
