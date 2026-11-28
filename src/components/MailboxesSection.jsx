@@ -164,19 +164,17 @@ export function MailboxesSection() {
             return (
               <label
                 key={address}
-                className={`flex min-h-[44px] items-center gap-2.5 rounded-lg px-1 text-[12.5px] sm:min-h-9 ${
-                  elsewhere ? 'text-ink-4' : 'text-ink-2'
-                }`}
+                className="flex min-h-[44px] items-center gap-2.5 rounded-lg px-1 text-[12.5px] sm:min-h-9 text-ink-2"
               >
                 <input
                   type="checkbox"
                   checked={picked.includes(address)}
-                  disabled={elsewhere || busy || full}
+                  disabled={busy || full}
                   onChange={() => toggle(address)}
                   className="size-4 accent-current"
                 />
                 <span className="mono truncate">{address}</span>
-                {elsewhere && <span className="ml-auto text-[11px]">in another mailbox</span>}
+                {elsewhere && <span className="ml-auto text-[11px] text-ink-4">also listed elsewhere</span>}
               </label>
             )
           })}
