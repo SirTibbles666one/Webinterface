@@ -107,6 +107,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
   const [myAliases, setMyAliases] = useState([])
   // Creating an address while composing is the StartMail shape: the moment you need a name you have
   // not got, you make it here and send from it — no trip to Settings mid-message.
+  const [aliasLimit, setAliasLimit] = useState(25)
   const [aliasMaker, setAliasMaker] = useState(false)
   const [aliasName, setAliasName] = useState('')
   const [aliasBusy, setAliasBusy] = useState(false)
@@ -139,6 +140,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
         if (cancelled) return
         const live = (data.aliases ?? []).filter((a) => !a.disabled_at)
         setMyAliases(live)
+        setAliasLimit(data.limit ?? 25)
         // A reply may name an alias that has since been switched off.
         if (fromAlias && live.length && !live.some((a) => a.local === fromAlias)) setFromAlias('')
       })
@@ -816,10 +818,13 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                   className="w-40 rounded-md border border-border/70 bg-transparent px-2 py-1 text-[13px] outline-none focus:ring-2 focus:ring-ring/40 max-sm:min-h-11"
                 />
                 <span className="text-[12px] text-ink-3">@{aliasDomain}</span>
+                <span className="text-[12px] text-ink-3" data-testid="alias-budget">
+                  {myAliases.length}/{aliasLimit}
+                </span>
                 <button
                   type="button"
                   onClick={makeAlias}
-                  disabled={aliasBusy}
+                  disabled={aliasBusy || myAliases.length >= aliasLimit}
                   className="rounded-md bg-primary px-2.5 py-1 text-[12px] font-medium text-primary-foreground disabled:opacity-50 max-sm:min-h-11"
                 >
                   {aliasBusy ? 'Creating…' : 'Create and use'}
@@ -831,6 +836,12 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                 >
                   Cancel
                 </button>
+                {myAliases.length >= aliasLimit && (
+                  <p className="w-full text-[12px] text-ink-3">
+                    You hold all {aliasLimit} addresses this account can have. Delete one in
+                    Settings → Addresses to free a slot.
+                  </p>
+                )}
                 {aliasError && <p role="alert" className="w-full text-[12px] text-destructive">{aliasError}</p>}
               </div>
             )}
