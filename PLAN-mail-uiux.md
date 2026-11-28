@@ -29,8 +29,8 @@ The rule for reading a phase: **its acceptance is a number, not a sentence.** A 
 | API call sites in client | 50 | `grep -c "api.post\|api.get"` |
 | JS chunks in build | 20 | `ls dist/assets/*.js \| wc -l` |
 | Build size on disk | 3.2 MB | `du -sh dist` |
-| Cold transfer, 390×844 | 1,456 KB | Playwright, sum of response bodies |
-| Cold transfer, 1200×900 | 1,477 KB | same |
+| Cold transfer, 390×844 | 1,458 KB decoded / 465 KB encoded | Playwright: resource decodedBodySize vs transferSize |
+| Cold transfer, 1200×900 | 1,477 KB decoded | same |
 | Tap targets, 390×844 | 47 total, 1 under 44 px (`All mail` pill, 61×25) | Playwright rect sweep |
 | Tap targets, 1200×900 | 73 total, 59 under 44 px (selection checkboxes 16×16) | same |
 | Horizontal overflow | 0 px at 390 and at 1200 | `scrollWidth - clientWidth` |
@@ -372,7 +372,7 @@ The keyboard map (Appendix A) is part of the contract, not a nice-to-have: `j k 
 
 | Metric | Today | Budget | Phase |
 |---|---|---|---|
-| Cold transfer, phone | 1,456 KB | ≤ 600 KB | P1 |
+| Cold transfer, phone | 465 KB encoded (1,458 KB decoded) | ≤ 600 KB encoded | P1 |
 | Initial JS for the inbox route | ~1.0 MB across 20 chunks | ≤ 250 KB gzip | P1 |
 | Compose chunk | 460 KB, loaded with the app | lazy, ≤ 180 KB | P1 |
 | Crypto/PGP chunks | 372 KB + 392 KB | lazy behind unlock | P1 |

@@ -44,16 +44,18 @@ async function session(browser, width, height) {
   const ctx = await browser.newContext({ viewport: { width, height }, extraHTTPHeaders: { 'x-door-machine': door } });
   const page = await ctx.newPage();
   const errors = [];
-  let bytes = 0;
+  let decoded = 0;
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 120)); });
-  page.on('response', async (r) => { try { bytes += (await r.body()).length; } catch { /* redirects have no body */ } });
+  // Do not sum response bodies: body() returns the DECODED payload, so 1.4 MB of JavaScript counted as
+  // 1.4 MB of transfer when the wire carried 464 KB. performance entries report transferSize (encoded).
+  page.on('response', async (r) => { try { decoded += (await r.body()).length; } catch { /* redirects have no body */ } });
   await page.addInitScript(({ t }) => localStorage.setItem('openneutron', JSON.stringify({ token: t, username: 'qa' })), { t: token });
   await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2500);
   const pin = page.locator('input[type=password]').first();
   if (await pin.count()) { await pin.fill(pw); await pin.press('Enter'); await page.waitForTimeout(4000); }
   await page.waitForTimeout(2500);
-  return { ctx, page, errors, bytes };
+  return { ctx, page, errors, decoded };
 }
 
 const measure = (page) => page.evaluate(() => {
@@ -79,7 +81,30 @@ const measure = (page) => page.evaluate(() => {
 
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
 for (const [w, h] of [[390, 844], [1200, 900]]) {
-  const { ctx, page, errors, bytes } = await session(browser, w, h);
+  const { ctx, page, errors, decoded } = await session(browser, w, h);
+
+  // A session that has expired lands on /login, and every measurement after that reads the sign-in
+  // page while looking healthy. Assert the screen before trusting anything it says.
+  const signedIn = await page.evaluate(() => {
+    const body = document.body.innerText || '';
+    const hasCompose = /new mail|write a message|new message/i.test(body);
+    const hasPassword = [...document.querySelectorAll('input[type=password]')].some((i) => i.offsetParent !== null);
+    return hasCompose && !hasPassword;
+  });
+  if (!signedIn) {
+    record(`U0.${w}`, 'fail', 'not signed in', 'session expired: measurements below are the login page');
+    await ctx.close();
+    continue;
+  }
+  record(`U0.${w}`, 'pass', 'signed in', 'inbox rendered with a compose control, no password field');
+
+  const wire = await page.evaluate(() => {
+    const entries = performance.getEntriesByType('resource');
+    return {
+      encoded: entries.reduce((sum, e) => sum + (e.transferSize || 0), 0),
+      decoded: entries.reduce((sum, e) => sum + (e.decodedBodySize || 0), 0),
+    };
+  });
   const m = await measure(page);
 
   record(`U1.${w}`, m.overflow === 0 ? 'pass' : 'fail', `${m.overflow}px overflow`, 'scrollWidth minus clientWidth');
@@ -89,8 +114,10 @@ for (const [w, h] of [[390, 844], [1200, 900]]) {
   record(`U3.${w}`, errors.length === 0 ? 'pass' : 'fail', `${errors.length} console errors`, errors[0] || 'clean');
   record(`U9.${w}`, m.tiny === 0 ? 'pass' : 'warn', `${m.tiny} text nodes under 12px`, 'computed font-size, own text only');
   if (w === 390) {
-    record('U5.390', bytes / 1024 <= BUDGETS.transfer_kb_phone ? 'pass' : 'fail',
-      `${Math.round(bytes / 1024)}KB cold transfer`, `budget ${BUDGETS.transfer_kb_phone}KB`);
+    record('U5.390', wire.encoded / 1024 <= BUDGETS.transfer_kb_phone ? 'pass' : 'fail',
+      `${Math.round(wire.encoded / 1024)}KB on the wire`, `budget ${BUDGETS.transfer_kb_phone}KB encoded`);
+    record('U5b.390', wire.decoded / 1024 <= 2000 ? 'pass' : 'warn',
+      `${Math.round(wire.decoded / 1024)}KB decoded`, 'regression signal, not a budget');
   }
 
   // U7 — an alias row must be visible when the fixture account holds alias mail.

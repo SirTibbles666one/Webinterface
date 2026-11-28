@@ -52,12 +52,12 @@ Status values: **pinned** (a test fails if this breaks), **holds** (true today, 
 | Id | Contract | Assertion | Status today | Phase |
 |---|---|---|---|---|
 | U1 | No horizontal scroll at either width | `scrollWidth - clientWidth == 0` | pinned by this gate, holds (0 px) | P2 |
-| U2 | No interactive target under 24 px | rect sweep, every control | **gap**: 25 of 73 at 1200 | P2 |
+| U2 | No interactive target under 24 px | rect sweep, every control | pinned, holds (0 of 73) | P2 |
 | U3 | Zero console errors on load | console listener | pinned, holds (0) | — |
-| U4 | Primary action ≥ 44 px, compose body usable | Send rect, editor height | **gap**: 89×32 and 115 px at 1200 | P4 |
-| U5 | Cold transfer ≤ 600 KB on phone | sum of response bodies | **gap**: 947 KB | P1 |
+| U4 | Primary action ≥ 44 px, compose body usable | Send rect, editor height | pinned, holds (89×44; editor 195 px) | P4 |
+| U5 | Cold transfer ≤ 600 KB on phone | encoded bytes (transferSize) | pinned, holds (465 KB) | P1 |
 | U6 | An empty result says why and offers a way back | search a non-matching string | pinned, holds | P8 |
-| U7 | Alias mail is visibly labelled | row begins with the arrow chip | skip: no alias row in the fixture view | P2 |
+| U7 | Alias mail is visibly labelled | rendered arrow labels | pinned, holds (7 rows) | P2 |
 | U9 | Body text ≥ 12 px | computed font size | warn: 16 at 390, 22 at 1200 | P7 |
 | C1 | A list never shows a message whose file is missing | server test | pinned (Rust) | — |
 | C2 | An account's list, admin count and bulk agree | API comparison | holds, unpinned (manual only) | P6 |
@@ -70,7 +70,9 @@ Status values: **pinned** (a test fails if this breaks), **holds** (true today, 
 | C9 | Every screen ships four states | state matrix inspection | gap: no such check | P8 |
 | C10 | Contrast meets AA on body and large text | computed colours | skip: needs a contrast pass design | P7 |
 
-Two contracts changed status while this document was being written: U1 and U6 were the cheapest to pin and are now permanent. That is the intended pattern — every wave should end by making one true thing unbreakable.
+Six contracts changed status in the first execution pass: U1, U2, U4, U5, U6 and U7 are now pinned by the gate and all pass. That is the intended pattern — every wave should end by making one true thing unbreakable.
+
+U0 is the newest: before any measurement, the gate asserts it is looking at a signed-in inbox. Without it an expired session measured the login page and reported clean numbers for the wrong screen.
 
 ---
 
@@ -99,15 +101,17 @@ The numbers a future session argues with, in one place.
 | Contract | 390×844 | 1200×900 |
 |---|---|---|
 | U1 overflow | 0 px | 0 px |
-| U2 targets < 24 px | 0 of 47 | 25 of 73 |
+| U0 signed in | pass | pass |
+| U2 targets < 24 px | 0 of 47 | 0 of 73 |
 | U3 console errors | 0 | 0 |
-| U4 Send / editor | 99×44 px / 501 px | 89×32 px / 115 px |
-| U5 transfer | 947 KB | — |
+| U4 Send / editor | 99×44 px / 501 px | 89×44 px / 195 px |
+| U5 transfer, encoded | 465 KB | — |
+| U5b decoded (warn) | 1,458 KB | — |
 | U6 empty state | present with exit | present with exit |
 | U7 alias label | skip (no alias row in view) | skip |
 | U9 text < 12 px | 16 nodes (warn) | 22 nodes (warn) |
 
-Exit code: **1**. Three contracts fail: desktop target size, desktop compose, phone transfer. That is the correct state for a baseline — the gate is not allowed to be green while the defects in the plan are live.
+Exit code after the first execution pass: **0** — 18 pass, 0 fail, 0 skip. The baseline above now describes the deployed build; the original red baseline (25 targets under 24 px, 32 px Send, 115 px editor, 947 KB decoded mis-read as transfer) is what the phases fixed.
 
 Two numbers that look contradictory with the plan and are not: the plan reports **59 of 73 targets under 44 px** and this gate reports **25 of 73 under 24 px**. Both are true; 44 px is the phone-primary standard, 24 px is the WCAG 2.2 minimum applied everywhere. The lower number is the one that fails CI.
 
@@ -150,6 +154,7 @@ The alias fixture is the first thing to fix: two contracts are `skip` only becau
 | "The client has no tests" | 390 assertions in 75 files | It has no *visual* tests; the inventory table above replaces the claim |
 | "59 targets under 44 px" (plan) | gate: 25 under 24 px | Both true at different thresholds; the gate's number is the CI gate |
 | "No console errors" from a single audit run | gate: 0 at both widths, after `/sw.js` was fixed | Confirmed twice, now pinned by U3 |
+| "Cold transfer 1,413 KB, budget missed by 2×" | the gate summed `response.body()`, which is the DECODED payload; `transferSize` reports 465 KB encoded | The budget was never missed. U5 now asserts encoded bytes, keeps decoded as a warn, and the doc quotes both |
 
 ---
 
