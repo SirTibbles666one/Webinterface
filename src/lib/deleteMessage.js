@@ -58,8 +58,9 @@ export async function listTrash() {
 }
 
 /** Delete everything in the trash, for good. */
-export async function emptyTrash() {
-  const { data } = await api.post('/email/trash/empty', {}, auth())
+export async function emptyTrash(password) {
+  // The server refuses without it: a session says which browser, not who is at the keyboard.
+  const { data } = await api.post('/email/trash/empty', { password }, auth())
   return data
 }
 

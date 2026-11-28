@@ -85,9 +85,9 @@ export function useTrash({ fetchPreviewsFor, fetchSentPreviews, setPreviews, onR
   }, [items, setPreviews])
 
   /** Permanent. The caller has already asked. */
-  const empty = useCallback(async () => {
+  const empty = useCallback(async (password) => {
     try {
-      const { deleted = 0, failed = 0 } = await emptyTrash()
+      const { deleted = 0, failed = 0 } = await emptyTrash(password)
       await fetchTrash()
       toast(failed ? `Deleted ${deleted} for good. ${failed} could not be deleted.` : `Trash emptied — ${deleted} deleted for good`)
     } catch {

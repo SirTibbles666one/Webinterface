@@ -767,7 +767,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
 
           {/* Body + drag-and-drop */}
           <div
-            className="flex-1 flex flex-col relative min-h-0 bg-muted/20"
+            className="flex-1 flex flex-col relative min-h-0 bg-muted/20 sm:min-h-[240px]"
             onDragOver={(e)  => { e.preventDefault(); e.stopPropagation(); setIsDragOver(true) }}
             onDragEnter={(e) => { e.preventDefault(); setIsDragOver(true) }}
             onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setIsDragOver(false) }}
@@ -1244,7 +1244,7 @@ const ComposeWindow = ({ myEmail, onClose, onSent, replyData = null, draftId = n
                   title={hasLoadingFiles
                     ? 'Waiting for files to finish loading…'
                     : editNeedsTime ? 'Pick a time — this message is still held' : undefined}
-                  className="ml-auto sm:ml-0 flex items-center justify-center gap-2 px-5 sm:px-4 py-2 sm:py-1.5 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0 max-sm:min-h-11"
+                  className="ml-auto sm:ml-0 flex min-h-11 items-center justify-center gap-2 px-5 sm:px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0"
                 >
                   {isSending
                     // A spinner with no text is an unnamed button exactly when the state

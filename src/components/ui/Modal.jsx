@@ -195,6 +195,49 @@ export function ConfirmModal({ isOpen, title, description, confirmText = 'Confir
   )
 }
 
+export function PasswordConfirmModal(props) {
+  // Mounted only while open, so state is fresh on every open and no effect is needed to reset it.
+  return props.isOpen ? <PasswordConfirmInner {...props} /> : null
+}
+
+function PasswordConfirmInner({ isOpen, title, description, confirmText = 'Confirm', onConfirm, onClose }) {
+  const [password, setPassword] = React.useState('')
+  const [error, setError] = React.useState('')
+  const [busy, setBusy] = React.useState(false)
+
+  const submit = async () => {
+    if (!password) { setError('Enter your password to continue'); return }
+    setBusy(true); setError('')
+    try { await onConfirm(password) } catch (e) { setError(e?.message || 'That password is not correct'); setBusy(false); return }
+    setBusy(false)
+  }
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose}>
+      <ModalHeader title={title} onClose={onClose} />
+      <ModalContent>
+        <p className="text-foreground/75">{description}</p>
+        <label className="mt-4 block text-sm font-medium text-foreground/85" htmlFor="confirm-password">Password</label>
+        <input
+          id="confirm-password"
+          type="password"
+          autoFocus
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submit() } }}
+          className="mt-2 w-full h-10 text-sm bg-input border border-border rounded-md px-3 text-foreground outline-none focus:ring-2 focus:ring-ring/50 max-sm:min-h-[44px]"
+        />
+        {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
+      </ModalContent>
+      <ModalFooter>
+        <Button variant="ghost" onClick={onClose} disabled={busy}>Cancel</Button>
+        <Button variant="destructive" onClick={submit} disabled={busy}>{busy ? 'Deleting…' : confirmText}</Button>
+      </ModalFooter>
+    </Modal>
+  )
+}
+
 export function InputModal({ isOpen, title, label, placeholder, initialValue = '', confirmText = 'Save', onConfirm, onClose }) {
   const [value, setValue] = React.useState(initialValue)
 

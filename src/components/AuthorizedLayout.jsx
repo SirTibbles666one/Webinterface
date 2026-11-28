@@ -2,10 +2,11 @@ import { useState, useCallback, useEffect, useMemo, useRef, Suspense, lazy } fro
 import { useNavigate } from 'react-router-dom'
 import { Inbox, PenLine, X } from 'lucide-react'
 import Sidebar from '@/components/Sidebar'
+import { hashPassword } from '@/crypto'
 import EmailList from '@/components/EmailList'
 import ScheduledPanel from '@/components/ScheduledPanel'
 import EmailView from '@/components/EmailView'
-import { ConfirmModal, InputModal } from '@/components/ui/Modal'
+import { ConfirmModal, PasswordConfirmModal, InputModal } from '@/components/ui/Modal'
 import { SenderRulesModal } from '@/components/SenderRulesModal'
 import { toast } from '@/lib/toast'
 import { groupEmail } from '@/lib/groupEmail'
@@ -1434,15 +1435,17 @@ const AuthorizedLayout = () => {
         onSave={saveSenderRules}
         onClose={() => setModalState({ type: null })}
       />
-      <ConfirmModal
+      <PasswordConfirmModal
         isOpen={modalState.type === 'empty-trash'}
         onClose={() => setModalState({ type: null })}
         title="Empty trash"
         description={`Delete all ${trash.items.length} message${trash.items.length !== 1 ? 's' : ''} in Trash for good? This cannot be undone.`}
         confirmText="Empty trash"
-        onConfirm={async () => {
+        onConfirm={async (password) => {
+          // Hash exactly as login does, so the server verifies the same value it stores.
+          const hashed = await hashPassword(password)
+          await trash.empty(hashed)
           setModalState({ type: null })
-          await trash.empty()
           setSelectedUid(null)
           setCheckedUids(new Set())
         }}
