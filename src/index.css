@@ -481,3 +481,27 @@
 
 
 
+
+/* Printing a message is a document, not a screenshot of the app: no rail, no toolbars, no fixed
+   action bar over the text, black on white, and links that keep their target when the paper leaves
+   the building. */
+@media print {
+  :root { color-scheme: light; }
+  html, body, #root, .bg-background, [class*="bg-card"], [class*="bg-secondary"], [class*="bg-muted"] {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  [class*="text-ink-"], [class*="text-foreground"] { color: #000 !important; }
+  [class*="border-"] { border-color: #bbb !important; }
+  body { background: #fff !important; color: #000 !important; }
+  nav, aside, header, footer, [data-print-hide] { display: none !important; }
+  button { display: none !important; }
+  /* Position, not removal: hiding every `.fixed` element also hid the reading pane, which turned a
+     printed message into a blank page. The phone action bar carries data-print-hide instead. */
+  .fixed, .sticky { position: static !important; }
+  a { color: #000 !important; text-decoration: underline; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 10px; color: #444; }
+  img, table { max-width: 100% !important; }
+  [data-print-expand] { max-height: none !important; overflow: visible !important; }
+  .max-sm\:pb-28 { padding-bottom: 1rem !important; }
+}

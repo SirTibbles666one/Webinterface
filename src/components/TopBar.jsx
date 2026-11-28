@@ -52,7 +52,7 @@ export function TopBar({
 
   return (
     <>
-      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-3 md:px-4">
+      <div data-print-hide className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-3 md:px-4">
         <button
           onClick={onOpenNav}
           className="rounded-md p-2 text-ink-2 transition-colors duration-120 hover:bg-accent hover:text-ink-1 md:hidden"

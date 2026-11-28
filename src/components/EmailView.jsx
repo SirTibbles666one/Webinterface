@@ -38,6 +38,7 @@ import api, { reportSpam } from '@/api'
 import { storage } from '@/storage'
 import { decryptStored } from '@/lib/decryptStored'
 import { keySession } from '@/keySession'
+import { formatBytes } from '@/lib/mime'
 import { parseEmail, formatEmailDate } from '@/emailParser'
 import { downloadAttachment } from '@/lib/utils'
 import { unpack, verifyEnvelope, fromB64 } from '@/lib/msgSign'
@@ -667,6 +668,7 @@ const EmailView = ({
                       </p>
                       <p className="text-xs text-ink-3">
                         {att.contentType}
+                        {typeof att.size === 'number' ? ` - ${formatBytes(att.size)}` : ''}
                       </p>
                     </div>
                     {att.data && (

@@ -1056,7 +1056,7 @@ const AuthorizedLayout = () => {
   return (
     <div className="flex h-screen bg-background overflow-hidden">
       <div className="flex flex-1 overflow-hidden">
-        <div className="hidden md:block w-64 shrink-0">
+        <div className="hidden md:block w-64 shrink-0" data-print-hide>
           <Sidebar
             counts={counts}
             selectedFolder={selectedFolder}
@@ -1174,6 +1174,7 @@ const AuthorizedLayout = () => {
             {/* With nothing open the list takes the whole width. An empty reading
                 pane on a resting screen is half the app showing nothing. */}
             <div
+              data-print-hide={selectedUid ? true : undefined}
               className={`flex w-full flex-col overflow-hidden ${
                 selectedUid ? 'md:w-[400px] md:shrink-0 md:border-r md:border-line' : ''
               }`}
@@ -1375,6 +1376,7 @@ const AuthorizedLayout = () => {
         <nav
           aria-label="Mail actions"
           data-testid="phone-bar"
+          data-print-hide
           className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-card/95 px-4 backdrop-blur sm:hidden"
           style={{ paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom))', paddingTop: '0.5rem' }}
         >
