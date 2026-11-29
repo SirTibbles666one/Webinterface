@@ -93,3 +93,65 @@ describe('address handling', () => {
     expect(findSigKey({ recipients: [{ address: 'x@y.z', sig_key: 'k'.repeat(120) }] }, SENDER)).toBeNull()
   })
 })
+
+// A new browser publishes a fresh signing key, which silently makes every earlier message look like a forgery:
+// on 2026-11-29 two publications 17 seconds apart left the recipient's reader withholding genuine mail. The
+// fallback asks which keys the account has used recently before it calls anything a forgery.
+describe('a signature made with a key that has since been replaced', () => {
+  const rotated = async () => {
+    const signed = signedFor(ME)
+    const newer = toB64(generateSigKeyPair().publicKey)
+    return { signed, newer }
+  }
+
+  it('verifies against the account history, and says it was an earlier key', async () => {
+    const { signed, newer } = await rotated()
+    const state = await signatureState({
+      payloadB64: signed.b64,
+      parsed: parsedFor([ME]),
+      deliveredTo: ME,
+      username: 'qa',
+      fetchKeys: keysReturning(newer),
+      fetchKeyHistory: async () => [newer, signed.publicKey],
+    })
+    expect(state).toBe('verified-previous')
+  })
+
+  it('still refuses when no published key verifies it', async () => {
+    const { signed, newer } = await rotated()
+    const state = await signatureState({
+      payloadB64: signed.b64,
+      parsed: parsedFor([ME]),
+      deliveredTo: ME,
+      username: 'qa',
+      fetchKeys: keysReturning(newer),
+      fetchKeyHistory: async () => [newer],
+    })
+    expect(state).toBe('invalid')
+  })
+
+  it('does not weaken anything when there is no history to ask', async () => {
+    const { signed, newer } = await rotated()
+    const state = await signatureState({
+      payloadB64: signed.b64,
+      parsed: parsedFor([ME]),
+      deliveredTo: ME,
+      username: 'qa',
+      fetchKeys: keysReturning(newer),
+    })
+    expect(state).toBe('invalid')
+  })
+
+  it('a failed history call is a refusal, not a pass', async () => {
+    const { signed, newer } = await rotated()
+    const state = await signatureState({
+      payloadB64: signed.b64,
+      parsed: parsedFor([ME]),
+      deliveredTo: ME,
+      username: 'qa',
+      fetchKeys: keysReturning(newer),
+      fetchKeyHistory: async () => { throw new Error('offline') },
+    })
+    expect(state).toBe('invalid')
+  })
+})

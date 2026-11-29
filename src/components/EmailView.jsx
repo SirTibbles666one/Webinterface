@@ -207,6 +207,12 @@ const EmailView = ({
           fetchKeys: (addresses) => api.post('/email/publickeys', { addresses }, {
             headers: { Authorization: `Bearer ${token}` },
           }).then((r) => r.data),
+          // Only consulted when the current key does not verify: a signing key that was replaced minutes ago
+          // still signed the message, and refusing genuine mail is worse than naming the key it was signed with.
+          fetchKeyHistory: (address) => api.get('/user/sigkey/history', {
+            params: { address },
+            headers: { Authorization: `Bearer ${token}` },
+          }).then((r) => r.data?.keys ?? []),
         })
         addressBook.addAll(parsed?.from ? [parsed.from] : [])
         addressBook.addAll(parsed?.to ?? [])
@@ -214,7 +220,7 @@ const EmailView = ({
         const receivedAt = res.data.received_at
         setEmail({
           ...parsed,
-          e2ee: sigState === 'verified',
+          e2ee: sigState === 'verified' || sigState === 'verified-previous',
           sigState,
           arrivedSealed,
           date: parsed.date ?? (receivedAt ? new Date(receivedAt) : null),
@@ -654,6 +660,15 @@ const EmailView = ({
               </div>
             ) : (
               <>
+                {email.sigState === 'verified-previous' && (
+                  <div className="mt-5 rounded-lg border border-line bg-surface-2 px-4 py-2">
+                    <p className="text-[12px] text-ink-2">
+                      Signed with a key this account has since replaced. The signature is good; the account
+                      published a newer signing key after sending, which happens when it is opened in a new
+                      browser.
+                    </p>
+                  </div>
+                )}
                 {email.sigState === 'invalid' && (
                   <div className="mt-5 rounded-lg border border-danger/40 bg-danger-surface px-4 py-2">
                     <p className="text-[12px] text-danger-ink">

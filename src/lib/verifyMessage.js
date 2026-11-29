@@ -67,7 +67,10 @@ export function findSigKey(body, address) {
  * `fetchKeys(addresses)` is injected so this module never imports the API layer, and so the
  * decision can be tested without a network.
  */
-export async function signatureState({ payloadB64, parsed, deliveredTo, username, fetchKeys }) {
+export async function signatureState({ payloadB64, parsed, deliveredTo, username, fetchKeys, fetchKeyHistory }) {
+  // `fetchKeyHistory(address)` is the fallback for a signature made with a key the account has since
+  // replaced. A new browser publishes a fresh signing key, so a message signed an hour earlier would
+  // otherwise be refused as a forgery — which is how genuine mail got withheld (2026-11-29).
   let envelope
   try {
     envelope = unpack(fromB64(payloadB64))
@@ -91,15 +94,38 @@ export async function signatureState({ payloadB64, parsed, deliveredTo, username
   if (recipients.length === 0) return 'unsigned'
 
   const payload = fromB64(payloadB64)
-  let publicKey
-  try {
-    publicKey = fromB64(sigKey)
-  } catch {
-    return 'unsigned'
+
+  // Does this key verify the message for any of the recipients it could have been sealed to?
+  const verifies = (keyB64) => {
+    let publicKey
+    try {
+      publicKey = fromB64(keyB64)
+    } catch {
+      return false
+    }
+    const verdicts = recipients.map((recipient) => verifyEnvelope({
+      payload, publicKey, verify: verifyBytes, recipient, sender,
+    }))
+    return verdicts.includes('verified')
   }
-  const verdicts = recipients.map((recipient) => verifyEnvelope({
-    payload, publicKey, verify: verifyBytes, recipient, sender,
-  }))
-  if (verdicts.includes('verified')) return 'verified'
+
+  if (verifies(sigKey)) return 'verified'
+
+  // The current key did not verify. Before calling it a forgery, ask which keys this account has used
+  // recently: a key that was replaced five minutes ago is still the key its owner signed with, and saying so
+  // is honest in a way that withholding the message is not.
+  if (typeof fetchKeyHistory === 'function') {
+    let history = []
+    try {
+      history = await fetchKeyHistory(sender)
+    } catch {
+      history = []
+    }
+    for (const key of Array.isArray(history) ? history : []) {
+      if (!key || key === sigKey) continue
+      if (verifies(key)) return 'verified-previous'
+    }
+  }
+
   return 'invalid'
 }
