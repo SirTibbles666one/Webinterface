@@ -404,10 +404,14 @@ export const adminSendRecovery = async (username) => {
   return response.data
 }
 
-export const userSetRecoveryKey = async (wrappedKey, kdfSalt, authProof) => {
+export const userSetRecoveryKey = async (wrappedKey, kdfSalt, authProof, currentPassword) => {
   const token = storage.getToken()
   const response = await api.post('/user/recovery-key', {
     wrapped_key: wrappedKey, kdf_salt: kdfSalt, auth_proof: authProof,
+    // A recovery key can reset the password, so setting one is a high-trust
+    // action: the current password is hashed the same way login hashes it and
+    // proved again. The server rejects the request without it.
+    current_password: currentPassword || '',
   }, { headers: { Authorization: `Bearer ${token}` } })
   return response.data
 }

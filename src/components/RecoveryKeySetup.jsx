@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { KeyRound, Download, Copy, ShieldCheck, AlertTriangle } from 'lucide-react'
 import { generateRecoveryKey, wrapPrivateKeyWithRecovery, recoveryAuthProof, newRecoverySalt, normalizeRecoveryKey } from '@/lib/recoveryKey'
+import { hashPassword } from '@/crypto'
 import { userSetRecoveryKey } from '@/api'
 import { keySession } from '@/keySession'
 
@@ -14,6 +15,7 @@ import { keySession } from '@/keySession'
 export default function RecoveryKeySetup({ privateKey, username, onDone }) {
   const [recoveryKey, setRecoveryKey] = useState('')
   const [typed, setTyped] = useState('')
+  const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [confirmSkip, setConfirmSkip] = useState(false)
@@ -71,13 +73,16 @@ export default function RecoveryKeySetup({ privateKey, username, onDone }) {
     setBusy(true)
     setError('')
     try {
+      if (!password) throw new Error('Enter your current password to confirm')
       const salt = newRecoverySalt()
       // Both halves or the recovery is a half-recovery: an account restored without
       // the ML-KEM secret cannot open any message sealed since quantum protection.
       const pqSecret = keySession.getPq()
       const wrapped = await wrapPrivateKeyWithRecovery(privateKey, recoveryKey, salt, pqSecret)
       const proof = await recoveryAuthProof(recoveryKey)
-      await userSetRecoveryKey(wrapped, salt, proof)
+      // A session is not proof that the person at the keyboard knows the password.
+      const currentPassword = await hashPassword(password)
+      await userSetRecoveryKey(wrapped, salt, proof, currentPassword)
       onDone()
     } catch (err) {
       setError(err?.response?.data?.error || err?.message || 'Could not save the recovery key')
@@ -133,9 +138,22 @@ export default function RecoveryKeySetup({ privateKey, username, onDone }) {
 
         {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
 
+        <label className="mt-4 block text-xs uppercase tracking-wide text-foreground/50">
+          Confirm your current password
+        </label>
+        <input
+          id="recovery-password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Your password"
+          className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+        />
+
         <button
           onClick={save}
-          disabled={!confirmed || busy}
+          disabled={!confirmed || !password || busy}
           className="mt-4 w-full rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
         >
           {busy ? 'Saving…' : confirmed ? 'Save recovery key' : 'Type the key to continue'}
