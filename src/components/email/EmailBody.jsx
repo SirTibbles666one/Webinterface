@@ -249,8 +249,24 @@ const paperCss = (paper) => `
   h1, h2, h3 { line-height: 1.3; }
 `
 
+// A second lock on the frame. DOMPurify already strips scripts, event handlers and the tags that execute
+// content — but the frame is sandboxed with `allow-same-origin` (it has to be, to measure its height), so a
+// sanitizer miss would run in this page's origin, next to the unlocked mailbox key. This CSP makes that miss
+// inert: no script, no form post, no <base>, and no remote font (a font is a read receipt too).
+// Images stay permitted so "Show images" still works — the default already blocks them before this point.
+const FRAME_CSP = [
+  "default-src 'none'",
+  "img-src data: blob: http: https:",
+  "media-src http: https:",
+  "style-src 'unsafe-inline'",
+  "font-src data:",
+  "form-action 'none'",
+  "base-uri 'none'",
+].join('; ')
+
 function buildDocument(html, paper) {
   return `<!doctype html><html><head><meta charset="utf-8">` +
+    `<meta http-equiv="Content-Security-Policy" content="${FRAME_CSP}">` +
     `<meta name="viewport" content="width=device-width, initial-scale=1">` +
     `<style>${paperCss(paper)}</style></head><body>${html}</body></html>`
 }
