@@ -979,6 +979,9 @@ const AuthorizedLayout = () => {
     [...threadUids].reverse().map((uid) => ({
       uid,
       sender: previews[uid]?.from?.name || previews[uid]?.from?.email || '',
+      // The address, not just the display name: "eleven" alone does not say which address sent it, and the
+      // name often is the local part, so nothing else on the card would reveal it.
+      senderAddress: previews[uid]?.from?.email || '',
       when: cardWhen(previews[uid]?.date),
       unread: emailMeta[uid]?.unread !== false,
       starred: !!emailMeta[uid]?.starred,

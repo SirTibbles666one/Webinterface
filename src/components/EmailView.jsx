@@ -54,9 +54,14 @@ import { copyWithToast } from '@/lib/toast'
 
 /** "to me", or the people it actually went to — never a chip the eye has to decode. */
 function toSummary(to, myEmail) {
-  if (!to || to.length === 0) return 'me'
-  if (to.length === 1 && to[0]?.email === myEmail) return 'me'
-  return to.map((a) => a.name || a.email).join(', ')
+  if (!to || to.length === 0) return myEmail || 'me'
+  return to
+    .map((a) => {
+      const address = a?.email || a?.name || ''
+      return address && address === myEmail ? `${address} (you)` : address
+    })
+    .filter(Boolean)
+    .join(', ')
 }
 
 const EmailView = ({
@@ -545,7 +550,7 @@ const EmailView = ({
                     {formatEmailDate(email.date)}
                   </span>
                 </div>
-                {email.from?.name && email.from.name !== email.from.email?.split('@')[0] && (
+                {email.from?.email && (
                   <p
                     title={email.from.email}
                     onClick={

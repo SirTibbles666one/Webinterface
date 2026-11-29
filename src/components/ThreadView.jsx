@@ -87,6 +87,11 @@ export function ThreadView({ cards, label, count, onBack, renderMessage, message
                     >
                       {card.sender || 'Unknown sender'}
                     </span>
+                    {card.senderAddress && card.senderAddress !== card.sender && (
+                      <span className="truncate text-[12px] text-ink-3" title={card.senderAddress}>
+                        {card.senderAddress}
+                      </span>
+                    )}
                     {card.subject && (
                       <span className="mt-0.5 truncate text-[12px] text-ink-3" title={card.subject}>
                         {card.subject}
