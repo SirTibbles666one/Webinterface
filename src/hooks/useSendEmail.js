@@ -7,7 +7,7 @@ import { keySession } from '@/keySession'
 import { encryptEmail, getPublicCryptoKeyFromPrivate, hashPublicKey, sealForRecipient } from '@/crypto'
 import { buildEmail } from '@/lib/emailBuilder'
 import { loadProfile, formatSender } from '@/lib/profile'
-import { sessionSigningKey, signBytes } from '@/lib/sigKey'
+import { republishIfStale, sessionSigningKey, signBytes } from '@/lib/sigKey'
 import { signEnvelope, toB64, fromB64 } from '@/lib/msgSign'
 import { userFacingError } from '@/lib/userError'
 import { utf8ToBase64 } from '@/lib/mime'
@@ -198,6 +198,18 @@ export function useSendEmail({ myEmail, replyData, draftId, onDeleteDraft, onSen
       // the reader labels it "sender unverified", which is exactly true.
       const sentAt = Math.floor(Date.now() / 1000)
       const signingKey = sessionSigningKey()
+      // Before anything is sealed with this browser's key, make sure the directory serves it. Otherwise a
+      // recipient cannot check the signature and refuses the message — the failure looks like a forgery.
+      if (signingKey) {
+        await republishIfStale({
+          publish: (sigKeyB64) => api.post('/user/sigkey', { sig_key: sigKeyB64 }, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+          fetchCurrent: () => api.get('/user/sigkey', {
+            headers: { Authorization: `Bearer ${token}` },
+          }).then((r) => r.data?.sig_key ?? null),
+        })
+      }
       const signedCopy = (payload, recipient) => {
         if (!signingKey || !payload?.e2ee || !payload.data_encrypted) return payload
         try {

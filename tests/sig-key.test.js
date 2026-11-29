@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
-  generateSigKeyPair, signBytes, verifyBytes, ensureSigningKey, sessionSigningKey,
+  generateSigKeyPair, signBytes, verifyBytes, ensureSigningKey, republishIfStale, sessionSigningKey,
   publishSigningKeyAfterUnlock,
 } from '@/lib/sigKey'
 import { wrapSecretBytes, unwrapSecretBytes } from '@/crypto'
@@ -164,5 +164,32 @@ describe('a device whose key was replaced elsewhere', () => {
     })
     expect(publish).not.toHaveBeenCalled()
     expect(secret.length).toBeGreaterThan(0)
+  })
+})
+
+describe('repairing the directory before a send', () => {
+  it('publishes the key this browser signs with when the directory serves another', async () => {
+    const storage = fakeStorage()
+    storage.setItem('openneutron.sig_key_public', 'this-browser-key')
+    const publish = vi.fn(async () => {})
+    const republished = await republishIfStale({ publish, fetchCurrent: async () => 'other-device-key', storage })
+    expect(republished).toBe(true)
+    expect(publish).toHaveBeenCalledWith('this-browser-key')
+  })
+
+  it('does nothing when the directory already serves it', async () => {
+    const storage = fakeStorage()
+    storage.setItem('openneutron.sig_key_public', 'this-browser-key')
+    const publish = vi.fn(async () => {})
+    expect(await republishIfStale({ publish, fetchCurrent: async () => 'this-browser-key', storage })).toBe(false)
+    expect(publish).not.toHaveBeenCalled()
+  })
+
+  it('never blocks a send when the directory cannot be read', async () => {
+    const storage = fakeStorage()
+    storage.setItem('openneutron.sig_key_public', 'this-browser-key')
+    const publish = vi.fn(async () => {})
+    expect(await republishIfStale({ publish, fetchCurrent: async () => { throw new Error('offline') }, storage })).toBe(false)
+    expect(publish).not.toHaveBeenCalled()
   })
 })

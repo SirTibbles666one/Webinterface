@@ -105,6 +105,27 @@ export async function ensureSigningKey({ password, serverSalt, publish, fetchCur
   return secretKey
 }
 
+/**
+ * Make sure the directory serves the key this browser signs with.
+ *
+ * A device can keep signing with a key another device has replaced. Nothing on this device looks wrong — it
+ * holds a valid key and signs correctly — but no recipient can look that key up, so the message is refused as
+ * a forgery. Called before sealing, so a send repairs the directory instead of producing unverifiable mail.
+ * Returns true when it republished; never throws, because a failed repair must not block a send.
+ */
+export async function republishIfStale({ publish, fetchCurrent, storage = globalThis.localStorage }) {
+  const local = storage.getItem(SIG_PUB)
+  if (!local || typeof fetchCurrent !== 'function' || typeof publish !== 'function') return false
+  try {
+    const current = await fetchCurrent()
+    if (!current || current === local) return false
+    await publish(local)
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** The session's signing key, if this tab has unlocked one. */
 export function sessionSigningKey(session = globalThis.sessionStorage, username = '') {
   return readSessionKey(session, username)
