@@ -41,8 +41,6 @@ import { keySession } from '@/keySession'
 import { formatBytes } from '@/lib/mime'
 import { parseEmail, formatEmailDate } from '@/emailParser'
 import { downloadAttachment } from '@/lib/utils'
-import { unpack, verifyEnvelope, fromB64 } from '@/lib/msgSign'
-import { verifyBytes } from '@/lib/sigKey'
 import { signatureState } from '@/lib/verifyMessage'
 import { userFacingError } from '@/lib/userError'
 import { addressBook } from '@/addressBook'
@@ -103,9 +101,15 @@ const EmailView = ({
   snoozeOptions = [],
 }) => {
   const [email, setEmail] = useState(null)
+  const emailUid = email?.uid
+  useEffect(() => { setRevealInvalid(false) }, [emailUid])
   // 'spam' | 'ham' once reported, so the button can confirm and then stop offering itself
   const [spamReport, setSpamReport] = useState(null)
   const [spamError, setSpamError] = useState('')
+  // A failed signature withholds the body by default — correct. The reader can override it, because the
+  // alternative on a real mailbox is mail nobody can read while a key rotation is sorted out. The warning
+  // stays on screen when it is shown, so the override never looks like a pass.
+  const [revealInvalid, setRevealInvalid] = useState(false)
   // Distinct from `error`: a locked key is a state with a way out, not a failure.
   const [locked, setLocked] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -626,7 +630,7 @@ const EmailView = ({
                 {sealedMsg && <p className="text-[12px] text-foreground/60">{sealedMsg}</p>}
               </div>
             )}
-            {email.sigState === 'invalid' ? (
+            {email.sigState === 'invalid' && !revealInvalid ? (
               // A failed signature is not one of the states a message may render in. The
               // body is withheld entirely: this is the one case an attacker wants shown.
               <div className="mt-5 rounded-lg border border-danger/40 bg-danger-surface px-4 py-3">
@@ -636,11 +640,29 @@ const EmailView = ({
                 <p className="mt-1 text-[12.5px] leading-relaxed text-ink-2">
                   It claims to be from {email.from?.email || 'its sender'}, but the signature does not
                   match the message. Nothing has been shown, because a message whose signature fails is
-                  exactly the one that should not be opened. Ask the sender to send it again.
+                  exactly the one that should not be opened. Ask the sender to send it again — or, if you are
+                  certain of the sender, show it knowing that.
                 </p>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="mt-3 max-sm:min-h-[44px]"
+                  onClick={() => setRevealInvalid(true)}
+                >
+                  Show it anyway
+                </Button>
               </div>
             ) : (
-              <EmailBody textBody={email.textBody} htmlBody={email.htmlBody} senderHint={email.from} />
+              <>
+                {email.sigState === 'invalid' && (
+                  <div className="mt-5 rounded-lg border border-danger/40 bg-danger-surface px-4 py-2">
+                    <p className="text-[12px] text-danger-ink">
+                      Shown anyway: this message failed its signature check. Treat it as untrusted.
+                    </p>
+                  </div>
+                )}
+                <EmailBody textBody={email.textBody} htmlBody={email.htmlBody} senderHint={email.from} />
+              </>
             )}
           </div>
 
