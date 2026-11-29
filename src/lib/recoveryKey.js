@@ -18,6 +18,8 @@ const SECRET_BYTES = 20 // 160 bits of OS entropy
 const CHECK_BYTES = 2
 const GROUP = 4
 const DOMAIN = '|slothmail-recovery-auth:v1'
+// "SLR2": a recovery blob that carries its own random 12-byte nonce.
+const RECOVERY_MAGIC = [0x53, 0x4c, 0x52, 0x32]
 
 const toB64 = (bytes) => {
   let s = ''
@@ -188,7 +190,7 @@ export async function importPrivateKeyPkcs8(pkcs8Bytes) {
  */
 export async function wrapPrivateKeyWithRecovery(privateKey, recoveryKeyText, saltHex, pqSecretB64 = null) {
   const { secret } = await parseRecoveryKey(recoveryKeyText)
-  const { keyBytes, iv } = await deriveWrappingMaterial(secret, saltHex)
+  const { keyBytes } = await deriveWrappingMaterial(secret, saltHex)
   const pkcs8 = await exportPkcs8(privateKey)
   const payload = JSON.stringify({
     v: 2,
@@ -196,8 +198,19 @@ export async function wrapPrivateKeyWithRecovery(privateKey, recoveryKeyText, sa
     pq: pqSecretB64 || null,
   })
   const aesKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['encrypt'])
-  const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, new TextEncoder().encode(payload))
-  return toB64(new Uint8Array(cipher))
+  // A random nonce, stored with the ciphertext. The old format derived the IV
+  // from the Argon2 material, so re-wrapping under the same recovery salt reused
+  // it — the one thing AES-GCM must never do. "SLR2" tells the reader the nonce
+  // is present; blobs without it still open through the legacy path.
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const cipher = new Uint8Array(
+    await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, new TextEncoder().encode(payload)),
+  )
+  const out = new Uint8Array(RECOVERY_MAGIC.length + iv.length + cipher.length)
+  out.set(RECOVERY_MAGIC, 0)
+  out.set(iv, RECOVERY_MAGIC.length)
+  out.set(cipher, RECOVERY_MAGIC.length + iv.length)
+  return toB64(out)
 }
 
 /**
@@ -208,11 +221,15 @@ export async function wrapPrivateKeyWithRecovery(privateKey, recoveryKeyText, sa
  */
 export async function unwrapRecoveryBundle(blobB64, recoveryKeyText, saltHex) {
   const { secret } = await parseRecoveryKey(recoveryKeyText)
-  const { keyBytes, iv } = await deriveWrappingMaterial(secret, saltHex)
+  const { keyBytes, iv: legacyIv } = await deriveWrappingMaterial(secret, saltHex)
+  const blobBytes = fromB64(blobB64)
+  const isV2 = RECOVERY_MAGIC.every((b, i) => blobBytes[i] === b) && blobBytes.length > RECOVERY_MAGIC.length + 12
+  const iv = isV2 ? blobBytes.slice(RECOVERY_MAGIC.length, RECOVERY_MAGIC.length + 12) : legacyIv
+  const ciphertext = isV2 ? blobBytes.slice(RECOVERY_MAGIC.length + 12) : blobBytes
   const aesKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['decrypt'])
   let plain
   try {
-    plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, fromB64(blobB64))
+    plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ciphertext)
   } catch {
     // The checksum catches typos, so reaching here means the key is valid but
     // does not belong to this account.
