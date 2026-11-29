@@ -425,8 +425,13 @@ export const userRecoveryKeyStatus = async () => {
 }
 
 // Public: the wrapped key, so a client holding the recovery secret can unwrap it.
-export const userFetchRecoveryBlob = async (username) => {
-  const response = await api.post('/user/recovery-key/blob', { username })
+export const userFetchRecoveryBlob = async (username, authProof) => {
+  const response = await api.post('/user/recovery-key/blob', {
+    username,
+    // The blob is the offline-attack surface; the server requires the same
+    // one-way proof the restore uses before handing it out.
+    auth_proof: authProof || '',
+  })
   return response.data
 }
 

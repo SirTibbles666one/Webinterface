@@ -46,23 +46,19 @@ export default function RecoverAccount() {
   const lookup = async (event) => {
     event.preventDefault()
     setError('')
-    setBusy(true)
-    try {
-      const data = await userFetchRecoveryBlob(username.trim().toLowerCase())
-      setBundle(data)
-      setStep('key')
-      setBusy(false)
-    } catch (err) {
-      fail(err, 'No recovery key is on file for that account')
+    if (!secret.trim()) {
+      setError('Paste the recovery key you saved to continue.')
+      return
     }
-  }
-
-  const unlock = async (event) => {
-    event.preventDefault()
-    setError('')
     setBusy(true)
     try {
-      const opened = await unwrapRecoveryBundle(bundle.wrapped_key, secret, bundle.kdf_salt)
+      // Prove possession before asking for the blob: it is ciphertext, but it is
+      // also everything an offline guesser needs, so the server no longer serves
+      // it to a bare username.
+      const proof = await recoveryAuthProof(secret)
+      const data = await userFetchRecoveryBlob(username.trim().toLowerCase(), proof)
+      setBundle(data)
+      const opened = await unwrapRecoveryBundle(data.wrapped_key, secret, data.kdf_salt)
       setRecoveredKey(opened.privateKey)
       setRecoveredPq(opened.pqSecret)
       setStep('password')
@@ -123,8 +119,8 @@ export default function RecoverAccount() {
         {step === 'username' && (
           <form onSubmit={lookup} className="mt-4 space-y-4">
             <p className="text-[12.5px] leading-relaxed text-ink-2">
-              Enter your mailbox name. You will need the recovery key you saved when the account was
-              created.
+              Enter your mailbox name and the recovery key you saved when the account was created.
+              Dashes and letter case do not matter.
             </p>
             <div>
               <label htmlFor="recover-username" className="mb-1.5 block text-[12px] font-medium text-ink-2">
@@ -137,23 +133,6 @@ export default function RecoverAccount() {
                 className="h-10 w-full rounded-lg border border-line-strong bg-field px-3 text-[13.5px] text-ink-1"
               />
             </div>
-            {error && <p id="recover-message" className="text-[12.5px] text-destructive">{error}</p>}
-            <button
-              type="submit"
-              disabled={busy || !username.trim()}
-              className="h-10 w-full rounded-lg bg-primary text-[13px] font-semibold text-primary-foreground transition-colors duration-120 hover:bg-primary/90 disabled:opacity-60"
-            >
-              {busy ? 'Looking…' : 'Continue'}
-            </button>
-          </form>
-        )}
-
-        {step === 'key' && (
-          <form onSubmit={unlock} className="mt-4 space-y-4">
-            <p className="text-[12.5px] leading-relaxed text-ink-2">
-              Paste the recovery key for <span className="text-foreground/80">{username}</span>.
-              Dashes and letter case do not matter.
-            </p>
             <div>
               <label htmlFor="recover-key" className="mb-1.5 block text-[12px] font-medium text-ink-2">
                 Recovery key
@@ -169,7 +148,7 @@ export default function RecoverAccount() {
             {error && <p id="recover-message" className="text-[12.5px] text-destructive">{error}</p>}
             <button
               type="submit"
-              disabled={busy || !secret.trim()}
+              disabled={busy || !username.trim() || !secret.trim()}
               className="h-10 w-full rounded-lg bg-primary text-[13px] font-semibold text-primary-foreground transition-colors duration-120 hover:bg-primary/90 disabled:opacity-60"
             >
               {busy ? 'Unlocking…' : 'Unlock my mailbox'}
