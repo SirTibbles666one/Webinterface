@@ -133,6 +133,10 @@ export default function Settings() {
   }
 
   const [active, setActive] = useState('profile')
+  // Domain-wide DMARC/TLS-RPT data is not an ordinary user's to read. The role
+  // arrives with /user/me; until it does, the Deliverability tab stays hidden
+  // rather than flashing data a normal account may not fetch.
+  const [role, setRole] = useState(() => (storage.getIsAdmin() ? 'admin' : null))
   // On a phone the section list is an index, not a strip: one tap opens a section,
   // and "All settings" comes back. The strip scrolled horizontally and highlighted
   // like tabs while still showing every section stacked underneath, so "Export" and
@@ -142,7 +146,13 @@ export default function Settings() {
   )
   const [openSection, setOpenSection] = useState(null)
 
-  const items = GROUPS.flatMap((g) => g.items)
+  const groups = GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter(
+      (item) => item.id !== 'deliverability' || role === 'admin' || role === 'staff',
+    ),
+  })).filter((group) => group.items.length > 0)
+  const items = groups.flatMap((g) => g.items)
   const opened = items.find((i) => i.id === openSection) ?? null
 
   useEffect(() => {
@@ -162,7 +172,10 @@ export default function Settings() {
     }
     api
       .get('/user/me', { headers: { Authorization: `Bearer ${storage.getToken()}` } })
-      .then((res) => setEmail(res.data?.email ?? res.data?.username ?? ''))
+      .then((res) => {
+        setEmail(res.data?.email ?? res.data?.username ?? '')
+        setRole(res.data?.role ?? (storage.getIsAdmin() ? 'admin' : 'user'))
+      })
       .catch(() => { /* the page still works; the address is only shown in two places */ })
   }, [navigate])
 
@@ -296,7 +309,7 @@ export default function Settings() {
             aria-label="Settings sections"
             className="custom-scrollbar md:sticky md:top-20 md:h-fit md:w-[188px] md:shrink-0 md:flex-col md:overflow-visible md:px-0"
           >
-            {GROUPS.map((group) => (
+            {groups.map((group) => (
               <div key={group.id} className="contents md:block md:pb-4">
                 <p className="label hidden px-2 pb-1 md:block">{group.label}</p>
                 {group.items.map((item) => (
@@ -322,7 +335,7 @@ export default function Settings() {
         {/* Phone: an index of sections, each one tap away, then the section alone. */}
         {phone && !opened && (
           <div className="w-full space-y-5">
-            {GROUPS.map((group) => (
+            {groups.map((group) => (
               <div key={group.id}>
                 <p className="label px-1 pb-2">{group.label}</p>
                 <div className="grid grid-cols-2 gap-2">
@@ -382,7 +395,7 @@ export default function Settings() {
 
         {!phone && (
           <main className="min-w-0 flex-1 space-y-10">
-            {GROUPS.map((group) => (
+            {groups.map((group) => (
               <div key={group.id} className="space-y-10">
                 {group.items.map(renderSection)}
               </div>
