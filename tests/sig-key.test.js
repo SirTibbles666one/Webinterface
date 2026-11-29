@@ -123,3 +123,46 @@ describe('publishing must never cost someone their mailbox', () => {
     expect(result.ok).toBe(true)
   })
 })
+
+// Another device publishing a key silently left this one signing with a key the directory no longer served:
+// no sender could verify it, and the reader refused genuine mail (2026-11-29, twice).
+describe('a device whose key was replaced elsewhere', () => {
+  const setUp = async () => {
+    const storage = fakeStorage()
+    const publish = vi.fn(async () => {})
+    await ensureSigningKey({ password: PASSWORD, serverSalt: SALT, publish, storage, session: fakeStorage() })
+    return { storage, publish }
+  }
+
+  it('republishes its own key when the directory serves a different one', async () => {
+    const { storage, publish } = await setUp()
+    publish.mockClear()
+    await ensureSigningKey({
+      password: PASSWORD, serverSalt: SALT, publish, storage, session: fakeStorage(),
+      fetchCurrent: async () => 'a-different-device-key',
+    })
+    expect(publish).toHaveBeenCalledTimes(1)
+    expect(publish).toHaveBeenCalledWith(storage.getItem('openneutron.sig_key_public'))
+  })
+
+  it('leaves the directory alone when it already serves this key', async () => {
+    const { storage, publish } = await setUp()
+    publish.mockClear()
+    await ensureSigningKey({
+      password: PASSWORD, serverSalt: SALT, publish, storage, session: fakeStorage(),
+      fetchCurrent: async () => storage.getItem('openneutron.sig_key_public'),
+    })
+    expect(publish).not.toHaveBeenCalled()
+  })
+
+  it('still signs when the directory cannot be read', async () => {
+    const { storage, publish } = await setUp()
+    publish.mockClear()
+    const secret = await ensureSigningKey({
+      password: PASSWORD, serverSalt: SALT, publish, storage, session: fakeStorage(),
+      fetchCurrent: async () => { throw new Error('offline') },
+    })
+    expect(publish).not.toHaveBeenCalled()
+    expect(secret.length).toBeGreaterThan(0)
+  })
+})

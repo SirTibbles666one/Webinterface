@@ -73,7 +73,7 @@ function writeSessionKey(session, username, secretKey) {
   session.setItem(SESSION_KEY, JSON.stringify({ u: username ?? '', k: toB64(secretKey) }))
 }
 
-export async function ensureSigningKey({ password, serverSalt, publish, username = '', storage = globalThis.localStorage, session = globalThis.sessionStorage }) {
+export async function ensureSigningKey({ password, serverSalt, publish, fetchCurrent, username = '', storage = globalThis.localStorage, session = globalThis.sessionStorage }) {
   const existing = readSessionKey(session, username)
   if (existing) return existing
 
@@ -82,6 +82,17 @@ export async function ensureSigningKey({ password, serverSalt, publish, username
   if (wrapped && publishedKey) {
     const secret = await unwrapSecretBytes(wrapped, password, serverSalt)
     writeSessionKey(session, username, secret)
+    // Another browser may have published a different key since this one was stored, which silently leaves this
+    // device signing with a key the directory no longer serves: no sender can verify it and the reader refuses
+    // the message. Republish ours instead. History keeps the other device's key verifiable, so nothing is lost.
+    if (typeof fetchCurrent === 'function') {
+      try {
+        const current = await fetchCurrent()
+        if (current && current !== publishedKey) await publish(publishedKey)
+      } catch {
+        // Offline: sign as before. The reader has the history fallback, and refusing to sign helps nobody.
+      }
+    }
     return secret
   }
 
@@ -106,9 +117,9 @@ export function sessionSigningKey(session = globalThis.sessionStorage, username 
  * not open because key generation failed is worse than an unsigned one — so this reports
  * the failure through its return value and swallows nothing else.
  */
-export async function publishSigningKeyAfterUnlock({ password, serverSalt, publish, storage, session, username = '' }) {
+export async function publishSigningKeyAfterUnlock({ password, serverSalt, publish, fetchCurrent, storage, session, username = '' }) {
   try {
-    await ensureSigningKey({ password, serverSalt, publish, storage, session, username })
+    await ensureSigningKey({ password, serverSalt, publish, fetchCurrent, storage, session, username })
     return { ok: true }
   } catch (error) {
     return { ok: false, reason: error?.message || 'signing key unavailable' }

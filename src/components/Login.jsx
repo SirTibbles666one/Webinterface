@@ -144,6 +144,12 @@ const Login = () => {
               publish: (sigKeyB64) => api.post('/user/sigkey', { sig_key: sigKeyB64 }, {
                 headers: { Authorization: `Bearer ${token}` },
               }),
+              // What the directory serves right now. If this browser holds a different key — another device
+              // published one, or a reset rotated it — this device republishes its own rather than signing with
+              // a key nobody can look up.
+              fetchCurrent: () => api.get('/user/sigkey', {
+                headers: { Authorization: `Bearer ${token}` },
+              }).then((r) => r.data?.sig_key ?? null),
             })
             if (!sig.ok) console.warn('[Login] signing key unavailable:', sig.reason)
             debugLog('[Login] ✅ Private key decrypted and loaded into session')
